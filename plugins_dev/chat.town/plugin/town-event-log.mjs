@@ -185,12 +185,12 @@ export function makeTownEventLog(context, language) {
     void refresh(watch);
   }
 
-  function setOpen(value) {
+  function setOpen(value, restoreFocus = true) {
     open = value;
     panel.hidden = !value;
     toggle.setAttribute('aria-expanded', String(value));
     restart();
-    if (visible) (value ? close : toggle).focus({ preventScroll: true });
+    if (visible && restoreFocus) (value ? close : toggle).focus({ preventScroll: true });
   }
 
   toggle.addEventListener('click', () => setOpen(!open));
@@ -200,7 +200,7 @@ export function makeTownEventLog(context, language) {
     toggle,
     element: panel,
     isOpen: () => open,
-    close: () => setOpen(false),
+    close: (restoreFocus = true) => setOpen(false, restoreFocus),
     setVisible(value) {
       visible = value;
       if (!value) residentGeneration = undefined;

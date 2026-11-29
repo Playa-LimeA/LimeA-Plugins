@@ -117,6 +117,7 @@ export function makeViewer(viewport, { header, footer }, context) {
   const visitors = new Map();
   let orderedVisitors = [];
   let selectedCharacter;
+  let highlightedResident;
   const fallbackName = context.language.startsWith('zh') ? '住客' : 'Resident';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const loader = registerEmbeddedWebP(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
@@ -183,12 +184,21 @@ export function makeViewer(viewport, { header, footer }, context) {
     orderedVisitors = [];
   }
 
+  function orderVisitors() {
+    const priority = (id) => (id === highlightedResident ? 0 : id === selectedCharacter?.characterId ? 1 : 2);
+    orderedVisitors = [...visitors.keys()]
+      .sort((a, b) => priority(a) - priority(b) || a.localeCompare(b))
+      .map((id) => visitors.get(id));
+    requestDraw();
+  }
+
   function updateVisitorIdentity(visitor, characterId) {
     const isStaff = visitor.kind === 'staff';
     const selected = !isStaff && selectedCharacter?.characterId === characterId;
     const residentAvatar = selected ? selectedCharacter.avatar : visitor.avatar;
     visitor.marker.setCharacter({
       selected,
+      located: characterId === highlightedResident,
       name: (selected ? selectedCharacter.name : null) || visitor.name,
       avatar: isStaff ? visitor.portrait?.avatar : residentAvatar,
       accessory: isStaff ? visitor.portrait?.accessory : undefined,
@@ -345,17 +355,21 @@ export function makeViewer(viewport, { header, footer }, context) {
           changed = true;
         }
       }
-      if (changed) {
-        const selected = selectedCharacter?.characterId;
-        orderedVisitors = [...visitors.keys()].sort((a, b) =>
-          a === selected ? -1 : b === selected ? 1 : a.localeCompare(b)
-        ).map((id) => visitors.get(id));
-        requestDraw();
-      }
+      if (changed) orderVisitors();
     },
     setSelectedCharacter(character) {
       selectedCharacter = character;
       for (const [id, visitor] of visitors) updateVisitorIdentity(visitor, id);
+    },
+    setHighlightedResident(id) {
+      if (id === highlightedResident) return;
+      const previous = highlightedResident;
+      highlightedResident = id;
+      for (const characterId of [previous, id]) {
+        const visitor = visitors.get(characterId);
+        if (visitor) updateVisitorIdentity(visitor, characterId);
+      }
+      orderVisitors();
     },
     setTownTime(time) {
       if (updateLighting(time)) invalidateModel();

@@ -16,8 +16,9 @@ export function makeVisitor(viewport, fallbackName) {
   let description;
   let badge;
 
-  function setCharacter({ name, avatar, accessory, selected, kind, caption }) {
+  function setCharacter({ name, avatar, accessory, selected, located, kind, caption }) {
     marker.classList.toggle('town-role-selected', selected);
+    marker.classList.toggle('town-role-located', located);
     marker.classList.toggle('town-role-staff', kind === 'staff');
     const nextName = name?.trim() || fallbackName;
     const nextAvatar = avatar || null;

@@ -195,6 +195,22 @@ test('only explicit residents advance, and a new roster revision invalidates old
     { ...selected, conflict: true });
   assert.equal((await run('read-town-state', { characterId: 'lin' })).residentGeneration, 1);
   const beforeQueries = sqlite.prepare('SELECT journey_json FROM town_state WHERE character_id=?').get('lin').journey_json;
+  const directory = await run('read-town-resident-directory', { characterId: 'lin', group: 'home' });
+  assert.equal(directory.revision, 1);
+  assert.equal(directory.nearbyCount, 0);
+  assert.deepEqual(directory.groups, [{ id: 'home', count: 1 }]);
+  assert.equal(directory.rows[0].characterId, 'bai');
+  assert.deepEqual(directory.rows[0].state.residence, { characterId: 'bai', name: '小白' });
+  assert.deepEqual(await run('list-town-residents', {
+    revision: directory.revision, characterIds: ['bai', 'bai', 'legacy-visitor'],
+  }), { revision: 1, residents: [{ characterId: 'bai' }] });
+  assert.throws(() => run('list-town-residents', {
+    revision: 1, characterIds: Array(25).fill('bai'),
+  }), /invalid-town-roster/);
+  for (const params of [{ page: -1 }, { group: 'invalid_group' }, { query: 'A'.repeat(129) }]) {
+    assert.throws(() => run('read-town-resident-directory', { characterId: 'lin', ...params }),
+      /invalid-town-resident-directory/);
+  }
   assert.deepEqual(await tools.get('list_residents')({}, actor('lin', 1)), selected.residents);
   assert.equal((await tools.get('get_resident_state')({ resident_id: 'bai' }, actor('lin', 1))).residentGeneration, undefined);
   assert.equal(await tools.get('get_resident_state')({ resident_id: 'legacy-visitor' }, actor('lin', 1)), null);
@@ -247,6 +263,9 @@ test('only explicit residents advance, and a new roster revision invalidates old
   assert.equal(visibleState.area.zh, '木平台');
 
   await run('set-town-residents', { revision: 1, characterIds: ['bai'] });
+  assert.deepEqual(await run('list-town-residents', {
+    revision: directory.revision, characterIds: ['bai', 'lin'],
+  }), { revision: 2, residents: [] });
   await tick(60000);
   assert.equal(await run('read-town-view', { characterId: 'lin' }), null);
   assert.equal(stateRow.get('lin').point, 'park_lookout');

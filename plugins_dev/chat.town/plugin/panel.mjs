@@ -2,6 +2,7 @@ import { locations } from './locations.mjs';
 import { makeTownEventLog } from './town-event-log.mjs';
 import { createTownMap } from './town-map.mjs';
 import { createTownMusic } from './town-music.mjs';
+import { makeTownResidentDirectory } from './town-resident-directory.mjs';
 import { makeTownStatusCard, townArea } from './town-status-card.mjs';
 import { activityCatalog, isTownPoint, isTownState } from './town-state.mjs';
 import { makeViewer } from './viewer.mjs';
@@ -218,6 +219,7 @@ export function mount(container, context) {
     words.mapTitle,
     words.residentHere,
     (scene) => {
+      clearResidentFocus();
       browseScene = scene;
       setMapOpen(false);
     },
@@ -229,7 +231,13 @@ export function mount(container, context) {
 
   const card = makeTownStatusCard(words);
   const { footer, retry, toggle, follow } = card;
-  root.append(viewport, header, map.element, footer, log.element);
+  const residents = makeTownResidentDirectory(context, language, {
+    onLocate: locateResident,
+    onOpen: () => {
+      if (log.isOpen()) log.close(false);
+    },
+  });
+  root.append(viewport, header, map.element, footer, log.element, residents.element);
   root.dataset.travelling = 'false';
   root.dataset.activity = 'idle';
   root.dataset.paused = 'false';
@@ -254,6 +262,9 @@ export function mount(container, context) {
   let latest;
   let mapOpen = false;
   let browseScene;
+  let displayedResidence;
+  let residentFocus;
+  let residentFocusTimer;
   let displayedMinute;
   let displayedClockMode;
   let displayedTime;
@@ -380,6 +391,35 @@ export function mount(container, context) {
     observation = undefined;
   }
 
+  function syncResidentView(displayedScene = shownScene) {
+    residents.setView({
+      characterId: character.characterId,
+      scene: browseScene,
+      displayedScene,
+      residenceId: displayedResidence,
+    });
+  }
+
+  function clearResidentFocus() {
+    clearTimeout(residentFocusTimer);
+    residentFocusTimer = undefined;
+    residentFocus = undefined;
+    viewer?.setHighlightedResident(undefined);
+  }
+
+  function locateResident({ characterId, nearby, state }) {
+    const residenceId = state.residence?.characterId;
+    if (state.scene === 'home' && (!nearby || !residenceId || residenceId !== displayedResidence))
+      return;
+    residents.close(true);
+    clearResidentFocus();
+    residentFocus = { characterId, scene: state.scene, residenceId };
+    residentFocusTimer = setTimeout(clearResidentFocus, 8000);
+    if (state.scene !== 'home') browseScene = state.scene;
+    if (mapOpen) setMapOpen(false);
+    else observe();
+  }
+
   async function refresh(watch, paused) {
     const { owner, browse, signal } = watch;
     let town;
@@ -406,6 +446,8 @@ export function mount(container, context) {
     latest = resident ?? undefined;
     log.setActor(owner, resident?.residentGeneration);
     const scene = town?.scene ?? browse ?? shownScene ?? 'home';
+    displayedResidence = town?.residence?.characterId;
+    syncResidentView(scene);
     const occupants = town?.occupants.map((occupant) => {
       const { avatar, kind, jobName, activityName } = occupant;
       if (kind === 'staff') {
@@ -447,6 +489,16 @@ export function mount(container, context) {
         signal.throwIfAborted();
         viewer.setTownTime(time);
         viewer.setOccupants(occupants);
+        if (residentFocus?.scene === scene) {
+          if (
+            (scene !== 'home' || residentFocus.residenceId === displayedResidence) &&
+            occupants.some(({ characterId }) => characterId === residentFocus.characterId)
+          ) {
+            viewer.setHighlightedResident(residentFocus.characterId);
+          } else {
+            clearResidentFocus();
+          }
+        }
         root.dataset.scene = scene;
         root.dataset.point =
           occupants.find(({ characterId }) => characterId === owner)?.point ?? locations[scene].visit;
@@ -480,6 +532,7 @@ export function mount(container, context) {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, context.signal]);
     observation = { owner: character.characterId, browse: browseScene, controller, signal, timer: undefined };
+    syncResidentView();
     updateControls(true);
     void refresh(observation, paused);
   }
@@ -490,6 +543,7 @@ export function mount(container, context) {
   }
 
   function setMapOpen(value) {
+    residents.close();
     stopDrawing();
     mapOpen = value;
     openingLabel.hidden = true;
@@ -524,8 +578,11 @@ export function mount(container, context) {
       stopDrawing();
       identityAvailable = canIdentify;
       browseScene = undefined;
+      displayedResidence = undefined;
       shownScene = undefined;
       latest = undefined;
+      clearResidentFocus();
+      syncResidentView();
       log.setActor(next, undefined);
       map.update('home', undefined);
       viewer?.clear();
@@ -545,6 +602,7 @@ export function mount(container, context) {
     visible = next;
     log.setVisible(next);
     music.setVisible(next);
+    residents.setVisible(next);
     if (visible) {
       showLoading();
       observe();
@@ -556,15 +614,20 @@ export function mount(container, context) {
 
   reset.addEventListener('click', () => viewer?.resetView());
   mapToggle.addEventListener('click', () => setMapOpen(!mapOpen));
+  log.toggle.addEventListener('click', () => {
+    if (log.isOpen()) residents.close();
+  });
   follow.addEventListener('click', () => {
+    clearResidentFocus();
     browseScene = undefined;
     setMapOpen(false);
   });
   root.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && (log.isOpen() || mapOpen)) {
+    if (event.key === 'Escape' && (residents.isOpen() || log.isOpen() || mapOpen)) {
       event.preventDefault();
       event.stopPropagation();
-      if (log.isOpen()) log.close();
+      if (residents.isOpen()) residents.close(true);
+      else if (log.isOpen()) log.close();
       else setMapOpen(false);
     }
   });
@@ -577,6 +640,8 @@ export function mount(container, context) {
     visible = false;
     log.setVisible(false);
     music.dispose();
+    residents.dispose();
+    clearResidentFocus();
     stopObserving();
     unsubscribeVisible?.();
     unsubscribeCharacter?.();

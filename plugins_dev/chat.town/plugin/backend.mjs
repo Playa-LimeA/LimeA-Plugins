@@ -9,6 +9,9 @@ import { townOpeningStatus } from './life-hours.mjs';
 import { seatAvailability } from './life-occupancy.mjs';
 import { onDutyStaff } from './life-staff.mjs';
 import { openTownEvents, townEventSampleMs } from './town-events.mjs';
+import {
+  directoryPageSize, homeReference, projectResidentDirectory, residentIsHere, viewedPlace,
+} from './resident-directory.mjs';
 
 const migrations = [
   {
@@ -198,14 +201,21 @@ function toolState(role, names) {
   };
 }
 
+function directoryState(characterId, role, names) {
+  const state = toolState(role, names);
+  if (state.scene !== 'home') return state;
+  const residence = state.residence ?? residenceIdentity(homeReference(characterId, role), names);
+  return residence ? {
+    ...state,
+    residence,
+    location: { zh: `${residence.name}的家`, en: `${residence.name}’s home` },
+  } : state;
+}
+
 function residenceStatusIn(roles, { characterId, generation }) {
   const host = roles.get(characterId);
   if (!host || host.generation !== generation) return 'not_resident';
   return host.snapshot.scene === 'home' && !host.snapshot.residence ? 'at_home' : 'away';
-}
-
-function sameResidence(a, b) {
-  return a?.characterId === b?.characterId && a?.generation === b?.generation;
 }
 
 function hasEvictedResidence(role, roster) {
@@ -517,21 +527,14 @@ export async function apply(context) {
 
   async function readWindow(characterId, selectedScene) {
     const role = roles.get(characterId);
-    const scene = selectedScene ?? role?.snapshot.scene ?? 'home';
+    const place = viewedPlace(characterId, role, selectedScene);
+    const { scene, home } = place;
     const names = await residentNames();
-    // Explicitly browsing Home means the selected character's own house. Following
-    // a character in a house follows their physical instance, including a visit.
-    const home = scene === 'home' && role
-      ? (!selectedScene && role.snapshot.residence) || { characterId, generation: role.generation }
-      : undefined;
     const residence = residenceIdentity(home, names);
     const occupants = [];
     for (const [occupantId, occupant] of roles) {
-      const { scene: current, point, motion, residence: visited } = occupant.snapshot;
-      if (current !== scene) continue;
-      if (scene === 'home' && (!home || !sameResidence(
-        home, visited ?? { characterId: occupantId, generation: occupant.generation },
-      ))) continue;
+      if (!residentIsHere(occupantId, occupant, place)) continue;
+      const { point, motion } = occupant.snapshot;
       const name = names.get(occupantId)?.name;
       if (typeof name !== 'string') continue;
       occupants.push({ characterId: occupantId, name, point, ...(motion ? { motion } : {}) });
@@ -586,10 +589,23 @@ export async function apply(context) {
     });
   });
   context.commands.register('list-town-residents', (payload) => {
-    if (payload !== undefined && (!payload || Object.keys(payload).length)) {
-      throw new Error('invalid-town-roster');
-    }
-    return enqueue(roster);
+    if (payload === undefined) return enqueue(roster);
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('invalid-town-roster');
+    const fields = Object.keys(payload);
+    if (!fields.length) return enqueue(roster);
+    if (
+      fields.some((key) => key !== 'characterIds' && key !== 'revision') ||
+      !Number.isSafeInteger(payload.revision) || payload.revision < 0 ||
+      !Array.isArray(payload.characterIds) || payload.characterIds.length > directoryPageSize ||
+      !payload.characterIds.every(validCharacter)
+    ) throw new Error('invalid-town-roster');
+    const ids = [...new Set(payload.characterIds)];
+    return enqueue(() => ({
+      revision,
+      residents: revision === payload.revision
+        ? ids.filter((id) => roles.has(id)).map((characterId) => ({ characterId }))
+        : [],
+    }));
   });
   context.commands.register('set-town-residents', (payload) => {
     if (!directory || !Number.isSafeInteger(payload?.revision) || payload.revision < 0 ||
@@ -651,6 +667,25 @@ export async function apply(context) {
       Object.keys(payload).some((key) => key !== 'characterId' && key !== 'scene')
     ) throw new Error('invalid-town-window');
     return enqueue(() => readWindow(payload.characterId, payload.scene));
+  });
+  context.commands.register('read-town-resident-directory', (payload) => {
+    if (
+      !payload || typeof payload !== 'object' || Array.isArray(payload) ||
+      Object.keys(payload).some((key) => !['characterId', 'scene', 'group', 'query', 'page', 'language'].includes(key)) ||
+      (payload.characterId !== null && !validCharacter(payload.characterId)) ||
+      (payload.scene !== undefined && (typeof payload.scene !== 'string' || !Object.hasOwn(locations, payload.scene))) ||
+      (payload.group !== undefined && (
+        typeof payload.group !== 'string' || (
+          payload.group !== 'nearby' && payload.group !== 'travel' && !Object.hasOwn(locations, payload.group)
+        )
+      )) ||
+      (payload.query !== undefined && (typeof payload.query !== 'string' || payload.query.length > 128)) ||
+      (payload.page !== undefined && (!Number.isSafeInteger(payload.page) || payload.page < 0)) ||
+      (payload.language !== undefined && payload.language !== 'zh' && payload.language !== 'en')
+    ) throw new Error('invalid-town-resident-directory');
+    return enqueue(async () => projectResidentDirectory(
+      roles, await residentNames(), payload, revision, directoryState,
+    ));
   });
   context.commands.register('set-town-paused', (payload) => {
     const characterId = checkCharacter(payload, 'paused');
