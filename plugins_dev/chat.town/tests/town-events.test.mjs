@@ -146,6 +146,24 @@ test('no event is inferred during an offline gap or at a closed venue', async (t
   assert.deepEqual(await f.events.list(), []);
 });
 
+test('turning events off during the last participant check prevents the log write', async (t) => {
+  const f = await fixture(t);
+  const pair = twoResidents('cafe', ['cafe_window_table_2l', 'cafe_window_table_2r']);
+  const names = pair.names;
+  pair.names = async (ids) => {
+    assert.deepEqual(ids, ['bai', 'lin']);
+    f.setEnabled(false);
+    return names();
+  };
+  await samples(f.events, pair, start);
+  assert.deepEqual(await f.events.list(), []);
+
+  f.setEnabled(true);
+  pair.names = names;
+  await samples(f.events, pair, start + 15 * second);
+  assert.equal((await f.events.list()).length, 1);
+});
+
 test('a clock switch waits real time before admitting a new encounter and supports the daily cap', async (t) => {
   const f = await fixture(t);
   const points = ['park_deck_l', 'park_deck_r'];

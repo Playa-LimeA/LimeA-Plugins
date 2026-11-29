@@ -120,17 +120,17 @@ function coolingDown(last, clock, townAt, wallAt) {
     : wallAt - last.wall_at < cooldownMs;
 }
 
-async function eventsEnabled(capability) {
+async function readEventData(read) {
   let timer;
   try {
-    const settings = capability.getSettings();
+    const value = read();
     const timeout = new Promise((resolve) => {
-      timer = setTimeout(resolve, 150, null);
+      timer = setTimeout(resolve, 100, null);
       timer.unref?.();
     });
-    return (await Promise.race([settings, timeout]))?.enabled === true;
+    return await Promise.race([value, timeout]);
   } catch {
-    return false;
+    return null;
   } finally {
     clearTimeout(timer);
   }
@@ -139,6 +139,8 @@ async function eventsEnabled(capability) {
 export async function openTownEvents(context) {
   if (!context.townEvents) return undefined;
   const db = await context.storage.openDatabase({ name: 'town-events', migrations: eventMigrations });
+  const eventsEnabled = async () =>
+    (await readEventData(() => context.townEvents.getSettings()))?.enabled === true;
   let overlapping = new Map();
   let observedAt;
   let clockRevision;
@@ -158,7 +160,7 @@ export async function openTownEvents(context) {
     observedAt = wallAt;
     clockRevision = clock.revision;
     const pairs = getPairs(roles, townAt, wallAt);
-    if (!pairs.length || !(await eventsEnabled(context.townEvents))) {
+    if (!pairs.length || !(await eventsEnabled())) {
       overlapping.clear();
       return;
     }
@@ -183,15 +185,19 @@ export async function openTownEvents(context) {
     if (coolingDown(last, clock, townAt, wallAt)) return;
     const { count } = await db.get('SELECT COUNT(*) AS count FROM town_event_receipts WHERE town_day=?', [day]);
     if (count >= dailyLimit) return;
-    const names = await residentNames();
-
     for (const { eventId, site, people } of ready.sort((a, b) => a.since - b.since)) {
       if (await db.get('SELECT event_id FROM town_event_receipts WHERE event_id=?', [eventId])) continue;
+      const names = await readEventData(() => residentNames(people.map(({ id }) => id)));
+      if (!names) continue;
       const participants = people.map(({ id, generation }) => {
         const resident = names.get(id);
         return resident?.generation === generation ? displayName(resident.name) : '';
       });
       if (!participants.every(Boolean)) continue;
+      if (!(await eventsEnabled())) {
+        overlapping.clear();
+        return;
+      }
       const template = site.templates[Number.parseInt(eventId.slice(0, 2), 16) % site.templates.length];
       await db.transaction([
         {
@@ -215,13 +221,13 @@ export async function openTownEvents(context) {
     observe,
     reset,
     async recent(id, generation) {
-      const rows = await db.all(
+      const rows = await readEventData(() => db.all(
         'SELECT e.summary_zh, r.town_at FROM town_event_people p '
         + 'JOIN town_event_log e USING(event_id) JOIN town_event_receipts r USING(event_id) '
         + 'WHERE p.character_id=? AND p.resident_generation=? ORDER BY r.rowid DESC LIMIT 2',
         [id, generation],
-      );
-      return rows.map(({ summary_zh, town_at }) => clockLabel.format(town_at) + ' · ' + summary_zh);
+      ));
+      return (rows ?? []).map(({ summary_zh, town_at }) => clockLabel.format(town_at) + ' · ' + summary_zh);
     },
     async list() {
       const rows = await db.all(

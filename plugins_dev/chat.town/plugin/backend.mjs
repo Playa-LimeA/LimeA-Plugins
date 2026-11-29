@@ -257,19 +257,18 @@ export async function apply(context) {
     return result;
   }
 
-  async function residents() {
-    const ids = [...roles.keys()];
+  async function residents(ids = [...roles.keys()]) {
     return ids.length && directory ? directory.list(ids) : [];
   }
 
-  async function residentNames() {
-    if (nameCache?.expiresAt > Date.now()) return nameCache.names;
+  async function residentNames(ids) {
+    if (!ids && nameCache?.expiresAt > Date.now()) return nameCache.names;
     const names = new Map(
-      (await residents()).map(({ characterId, name }) => [
+      (await residents(ids)).map(({ characterId, name }) => [
         characterId, { name, generation: roles.get(characterId).generation },
       ]),
     );
-    nameCache = { names, expiresAt: Date.now() + nameCacheMs };
+    if (!ids) nameCache = { names, expiresAt: Date.now() + nameCacheMs };
     return names;
   }
 
@@ -606,15 +605,14 @@ export async function apply(context) {
       return replaceRoster(payload.revision, ids);
     });
   });
-  context.commands.register('read-town-state', (payload) => {
+  context.commands.register('read-town-state', async (payload) => {
     const characterId = checkCharacter(payload);
-    return enqueue(async () => {
-      const role = roles.get(characterId);
-      if (!role) return null;
-      const state = projectLegacyState(role);
-      const recent = await events?.recent(characterId, role.generation).catch(() => undefined);
-      return recent?.length ? { ...state, recentEvents: recent } : state;
-    });
+    const role = await enqueue(() => roles.get(characterId));
+    if (!role) return null;
+    const state = projectLegacyState(role);
+    const recent = await events?.recent(characterId, role.generation);
+    if (disposed || roles.get(characterId)?.generation !== role.generation) return null;
+    return recent?.length ? { ...state, recentEvents: recent } : state;
   });
   context.commands.register('read-town-events', (payload) => {
     if (payload !== undefined) throw new Error('invalid-town-events');
