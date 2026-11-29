@@ -2,7 +2,7 @@ import { locations } from './locations.mjs';
 
 // Points follow the 1400 × 875 master plan. Smaller sites share their containing scene.
 const places = [
-  ['home', 187, 407],
+  ['home', 187, 454],
   ['street_corner', 263, 281],
   ['cafe', 96, 151],
   ['shop', 219, 151],
