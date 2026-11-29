@@ -26,10 +26,10 @@
     {
       "id": "chat.town",
       "name": "陪伴小镇",
-      "description": "在聊天右栏看住客走过小镇的 26 个场景。咖啡厅同桌、公园看水、面包店聊口味会写入小镇日志，也能在普通聊天里聊起。住客各有住宅，37 位固定镇民按班照看小镇。收起右栏后日程继续推进。需要 LimeA 0.1.2 或更新的 0.x 版本。",
+      "description": "在聊天右栏逛小镇的 26 个场景，看看住客在做什么，也可以开启小镇背景音乐。咖啡厅同桌、公园看水、面包店聊口味会写入小镇日志。住客各有住宅，37 位固定镇民按班照看小镇。需要 LimeA 0.1.3 或更新的 0.x 版本。",
       "author": "Playa",
-      "version": "0.3.0",
-      "hostVersion": ">=0.1.2 <1",
+      "version": "0.3.1",
+      "hostVersion": ">=0.1.3 <1",
       "category": "appearance",
       "tier": "official",
       "permissions": [
@@ -39,10 +39,10 @@
         "character:town-resident-avatars",
         "character:town-events"
       ],
-      "archive": "plugins/chat.town/0.3.0.zip",
-      "sha256": "06751ec052656cb32606d465ba9fa5dab0684529e8ce6b842ad92de8b3eca7c5",
+      "archive": "plugins/chat.town/0.3.1.zip",
+      "sha256": "e47762a81b249e2dd928362a6f0c53b7e87385c778b7378cc7ce8af776084328",
       "icon": {
-        "path": "icons/chat.town/0.3.0.png",
+        "path": "icons/chat.town/0.3.1.png",
         "sha256": "555bc8931adb803070350131f65bab981c4827d8055abf24dd9ca84d25c2e29a"
       }
     },
