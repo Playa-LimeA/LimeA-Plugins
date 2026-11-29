@@ -520,3 +520,18 @@
   display: block;
   object-fit: cover;
 }
+
+.town-role-accessory {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  padding: 1px;
+  border: 1px solid #fffaf0;
+  border-radius: 50%;
+  background: #f8edd8;
+  object-fit: contain;
+  pointer-events: none;
+}

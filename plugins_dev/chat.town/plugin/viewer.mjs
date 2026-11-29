@@ -13,6 +13,7 @@ import {
 import { registerEmbeddedWebP } from './embedded-webp.mjs';
 import { supplementalPoints } from './life-geometry.mjs';
 import { makeTownLighting } from './town-lighting.mjs';
+import { staffPortrait } from './staff-portraits.mjs';
 import { makeVisitor } from './visitor.mjs';
 
 const diagonal = new Vector3(0.84, 0.97, 1.34).normalize();
@@ -183,11 +184,14 @@ export function makeViewer(viewport, { header, footer }, context) {
   }
 
   function updateVisitorIdentity(visitor, characterId) {
-    const selected = selectedCharacter?.characterId === characterId;
+    const isStaff = visitor.kind === 'staff';
+    const selected = !isStaff && selectedCharacter?.characterId === characterId;
+    const residentAvatar = selected ? selectedCharacter.avatar : visitor.avatar;
     visitor.marker.setCharacter({
       selected,
       name: (selected ? selectedCharacter.name : null) || visitor.name,
-      avatar: selected ? selectedCharacter.avatar : visitor.avatar,
+      avatar: isStaff ? visitor.portrait?.avatar : residentAvatar,
+      accessory: isStaff ? visitor.portrait?.accessory : undefined,
       kind: visitor.kind,
       caption: visitor.caption,
     });
@@ -318,7 +322,11 @@ export function makeViewer(viewport, { header, footer }, context) {
       for (const { characterId, name, avatar, point, motion, kind, caption } of occupants) {
         let visitor = visitors.get(characterId);
         if (!visitor) {
-          visitor = { marker: makeVisitor(viewport, fallbackName), motion: null };
+          visitor = {
+            marker: makeVisitor(viewport, fallbackName),
+            motion: null,
+            portrait: kind === 'staff' ? staffPortrait(characterId, context.resourceBase) : undefined,
+          };
           visitors.set(characterId, visitor);
           changed = true;
         }

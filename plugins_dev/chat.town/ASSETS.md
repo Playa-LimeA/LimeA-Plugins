@@ -7,6 +7,7 @@
 - 安装包中的 `assets/town-map.svg` 是陪伴小镇的滨河布局总图，随插件分发。
 - 安装包中的 `assets/banner.png` 由用户提供，用作详情页横幅。横幅随插件分发，独立复用遵循素材权利人的授权。
 - 安装包中的 `assets/icon.png` 使用内置图像生成，作为详情页、侧栏和插件市场的透明底图标。
+- 安装包中的 `assets/staff-portraits/` 包含内置图像生成的八张原创镇民头像和四种岗位角标，参考用户插画的日系笔触和用色。
 - 插件源码和文档使用本目录的 [MIT 许可证](./LICENSE)。
 - 插件使用 Three.js（三维渲染库），许可见安装包中的 `vendor/THREE-LICENSE.txt`。场景使用 Meshopt 几何压缩，随包许可见 `vendor/MESHOPTIMIZER-LICENSE.txt`。
 

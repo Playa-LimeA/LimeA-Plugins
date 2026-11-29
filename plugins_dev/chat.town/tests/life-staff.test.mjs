@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { access, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { isTownOpen } from '../plugin/life-hours.mjs';
 import { staffData } from '../plugin/life-staff-data.mjs';
 import { onDutyStaff, staffRoster } from '../plugin/life-staff.mjs';
 import { navigation } from '../plugin/navigation.mjs';
+import { staffPortrait } from '../plugin/staff-portraits.mjs';
 import { changeTownClock, realTownClock } from '../plugin/town-clock.mjs';
 
 const monday = (hour, minute, second = 0) => new Date(2026, 10, 30, hour, minute, second).getTime();
@@ -38,6 +40,32 @@ test('keeps documented scene and resident counts and resolvable endpoints', () =
       if (modelPoint) assert.ok(navigation[scene][modelPoint], scene + '/' + modelPoint);
     }
   }
+});
+
+test('staff portraits cover the roster and every image is included in the plugin', async () => {
+  const base = new URL('../plugin/', import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('limea.plugin.json', base), 'utf8'));
+  assert.ok(manifest.resources.includes('staff-portraits.mjs'));
+  const artwork = new Set();
+  for (const [scene, jobs] of Object.entries(staffRoster)) {
+    const faces = new Set();
+    for (const { id } of jobs.flatMap(({ workers }) => workers)) {
+      const portrait = staffPortrait('town-staff:' + id, base);
+      assert.ok(portrait, id);
+      assert.ok(!faces.has(portrait.avatar), scene + '/' + id);
+      faces.add(portrait.avatar);
+      artwork.add(portrait.avatar);
+      artwork.add(portrait.accessory);
+    }
+  }
+  assert.equal(artwork.size, 12);
+  for (const url of artwork) {
+    assert.ok(url.startsWith(base.href));
+    assert.ok(manifest.resources.includes(url.slice(base.href.length)), url);
+    await access(new URL(url));
+  }
+  assert.equal(staffPortrait('card:cheng-zhou', base), undefined);
+  assert.equal(staffPortrait('town-staff:constructor', base), undefined);
 });
 
 test('covers all 17 sites without overlapping shifts or losing coverage', () => {

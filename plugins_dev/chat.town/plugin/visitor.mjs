@@ -14,8 +14,9 @@ export function makeVisitor(viewport, fallbackName) {
   let displayName;
   let avatarSource;
   let description;
+  let badge;
 
-  function setCharacter({ name, avatar, selected, kind, caption }) {
+  function setCharacter({ name, avatar, accessory, selected, kind, caption }) {
     marker.classList.toggle('town-role-selected', selected);
     marker.classList.toggle('town-role-staff', kind === 'staff');
     const nextName = name?.trim() || fallbackName;
@@ -29,6 +30,8 @@ export function makeVisitor(viewport, fallbackName) {
     if (displayName === nextName && avatarSource === nextAvatar) return;
     displayName = nextName;
     avatarSource = nextAvatar;
+    badge?.remove();
+    badge = undefined;
     face.textContent = Array.from(displayName)[0];
     if (!avatarSource) return;
 
@@ -39,7 +42,21 @@ export function makeVisitor(viewport, fallbackName) {
     image.addEventListener(
       'load',
       () => {
+        if (image.parentNode !== face) return;
         image.hidden = false;
+        if (!accessory) return;
+        const icon = document.createElement('img');
+        icon.className = 'town-role-accessory';
+        icon.alt = '';
+        icon.draggable = false;
+        icon.hidden = true;
+        icon.addEventListener('load', () => {
+          icon.hidden = false;
+        }, { once: true });
+        badge = icon;
+        icon.addEventListener('error', () => icon.remove(), { once: true });
+        marker.append(icon);
+        icon.src = accessory;
       },
       { once: true },
     );
