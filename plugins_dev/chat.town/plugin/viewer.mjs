@@ -17,7 +17,7 @@ import { staffPortrait } from './staff-portraits.mjs';
 import { makeVisitor } from './visitor.mjs';
 
 const diagonal = new Vector3(0.84, 0.97, 1.34).normalize();
-const streetDiagonal = new Vector3(-0.66, 1.03, 1.36).normalize();
+const streetDiagonal = new Vector3(-0.66, 1.37, 1.36).normalize();
 const viewDirections = {
   street_corner: streetDiagonal,
   main_street: [19.5, 48.85, 48.12],

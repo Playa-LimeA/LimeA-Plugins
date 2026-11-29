@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { Vector3 } from 'three';
 import { destinationOrder, locations } from '../plugin/locations.mjs';
 import { markerNavigation, modelNodes, parseGlb } from './generate-navigation.mjs';
@@ -11,7 +12,7 @@ const drafts = join(root, 'local-assets', 'scene-drafts');
 const output = join(root, 'plugin', 'assets');
 const originals = {
   home: 'home/home-runtime.glb',
-  street_corner: 'street-corner/limea-town-street-corner-linked.glb',
+  street_corner: 'street-corner/limea-town-street-corner-apartment.glb',
   cafe: 'cafe/limea-town-cafe-interior-linked.glb',
   park: 'park/limea-town-park-linked.glb',
   bakery: 'bakery/limea-town-bakery-linked.glb',
@@ -76,10 +77,13 @@ function writeMarkers(payload, document, scene, markers) {
   return result;
 }
 
-export async function prepareTownScenes({ optimizedFrom } = {}) {
+export async function prepareTownScenes({ optimizedFrom, scenes = destinationOrder } = {}) {
+  for (const scene of scenes) {
+    if (!destinationOrder.includes(scene)) throw new Error(`Unknown town scene: ${scene}`);
+  }
   const working = await mkdtemp(join(dirname(output), '.scene-build-'));
   try {
-    for (const scene of destinationOrder) {
+    for (const scene of scenes) {
       const asset = locations[scene].asset;
       const source = asset
         ? join(drafts, asset)
@@ -99,14 +103,22 @@ export async function prepareTownScenes({ optimizedFrom } = {}) {
       const { size } = await stat(staging);
       console.log(`${scene}: ${(size / 1_000_000).toFixed(2)} MB, ${markers.size} route markers`);
     }
-    for (const scene of destinationOrder) {
+    for (const scene of scenes) {
       const name = `${scene}.glb`;
       await rename(join(working, name), join(output, name));
     }
   } finally {
-    await Promise.all(destinationOrder.map((scene) => rm(join(working, `${scene}.glb`), { force: true })));
+    await Promise.all(scenes.map((scene) => rm(join(working, `${scene}.glb`), { force: true })));
     await rmdir(working);
   }
 }
 
-await prepareTownScenes({ optimizedFrom: process.argv[2] });
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { scene: { type: 'string' } },
+});
+if (positionals.length > 1) throw new Error('Expected a single optimized scene directory');
+await prepareTownScenes({
+  optimizedFrom: positionals[0],
+  ...(values.scene ? { scenes: [values.scene] } : {}),
+});

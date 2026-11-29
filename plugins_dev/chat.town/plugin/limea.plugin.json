@@ -1,7 +1,7 @@
 {
   "id": "chat.town",
   "name": "陪伴小镇",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "apiVersion": 13,
   "hostVersion": ">=0.1.1 <1",
   "entry": "backend.mjs",
@@ -13,7 +13,7 @@
   ],
   "page": {
     "entry": "page.mjs",
-    "description": "住客各有自己的家，会按小镇时间安排活动、到店或串门。同场住客分用站位，店铺和场馆有固定镇民轮班。",
+    "description": "住客从街角公寓的共用入口回到各自的家，会按小镇时间出门、到店或串门。店铺和场馆的固定镇民有各自的头像与岗位标记。",
     "author": "Playa",
     "illustration": "assets/banner.png"
   },
