@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, writeFile, copyFile, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile, copyFile, readdir, rm, truncate } from 'node:fs/promises';
 import { join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -115,6 +115,47 @@ test('拒绝同版本覆盖，校验失败时清理不移除旧文件', async ()
     await writeFile(archive, 'corrupt');
     assert.notEqual(run(directory, 'prune-releases.mjs').status, 0);
     assert.equal(await readFile(join(directory, `plugins/${id}/old.zip`), 'utf8'), 'fallback');
+  } finally {
+    await cleanup(directory);
+  }
+});
+
+test('大安装包须排除旧宿主及预发行版，并遵守单文件和解压总量上限', async () => {
+  const directory = await fixture();
+  try {
+    const mib = 1024 * 1024;
+    const first = join(directory, 'dist/asset-a.bin');
+    const second = join(directory, 'dist/asset-b.bin');
+    const manifestPath = join(directory, 'dist/limea.plugin.json');
+    const catalogPath = join(directory, 'catalog.json');
+    const emptyCatalog = await readFile(catalogPath, 'utf8');
+    const pack = () => run(directory, 'pack-plugin.mjs', 'dist', `entries/${id}.json`);
+    const setHostRange = (hostVersion) =>
+      writeFile(manifestPath, JSON.stringify({ ...manifest('1.0.0'), hostVersion }));
+
+    await writeFile(first, '');
+    await writeFile(second, '');
+    await truncate(first, 16 * mib);
+    await truncate(second, 16 * mib);
+    for (const range of ['>=0.1.2 <1', '>=0.1.3 <1 || 0.1.2', '>=0.1.3-beta.1', 'invalid']) {
+      await setHostRange(range);
+      const result = pack();
+      assert.notEqual(result.status, 0, range);
+      assert.match(result.stderr, /最低宿主版本须为 0\.1\.3/);
+      assert.equal(await readFile(catalogPath, 'utf8'), emptyCatalog);
+    }
+    await setHostRange('>=0.1.3 <1');
+    succeeded(pack());
+    const published = await readFile(catalogPath, 'utf8');
+    assert.equal(JSON.parse(published).plugins[0].hostVersion, '>=0.1.3 <1');
+
+    await truncate(first, 32 * mib + 1);
+    await truncate(second, 0);
+    assert.match(pack().stderr, /单文件超过 32 MiB/);
+    await truncate(first, 32 * mib);
+    await truncate(second, 8 * mib);
+    assert.match(pack().stderr, /解压总量超过 40 MiB/);
+    assert.equal(await readFile(catalogPath, 'utf8'), published);
   } finally {
     await cleanup(directory);
   }
