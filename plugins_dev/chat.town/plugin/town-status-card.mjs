@@ -1,3 +1,5 @@
+import { activityCatalog } from './town-state.mjs';
+
 const areas = {
   foyer_walk: ['玄关', 'Entryway'],
   living_entry: ['客厅', 'Living room'],
@@ -24,11 +26,11 @@ const areas = {
 export function townArea(state, language) {
   const index = language === 'zh' ? 0 : 1;
   if (
-    state.scene === 'street_corner' &&
-    (state.activity === 'crossing' || state.point.includes('crosswalk_road_'))
+    state.activity === 'crossing' ||
+    (state.scene === 'street_corner' && state.point.includes('crosswalk_road_'))
   ) return ['斑马线', 'Crosswalk'][index];
   if (state.scene === 'home' && state.point === 'from_street') return areas.foyer_walk[index];
-  return areas[state.point]?.[index];
+  return activityCatalog[state.activity]?.area?.[language] ?? areas[state.point]?.[index];
 }
 
 function element(tag, className, text) {

@@ -1,17 +1,10 @@
+import { expandedActivities } from './expanded-locations.mjs';
 import { locations } from './locations.mjs';
 
-const crossings = [
-  ['south_crosswalk', 'crosswalk_road_south', 'crosswalk_road_north', 'north_crosswalk'],
-  [
-    'side_crosswalk_west',
-    'side_crosswalk_road_west',
-    'side_crosswalk_road_east',
-    'side_crosswalk_east',
-  ],
-];
-
-const crossingEdges = crossings.flatMap((points) =>
-  points.slice(1).map((point, index) => [points[index], point]),
+const crossingEdges = Object.fromEntries(
+  Object.entries(locations).map(([id, { crossings = [] }]) => [
+    id, crossings.flatMap((points) => points.slice(1).map((point, index) => [points[index], point])),
+  ]),
 );
 
 const pointsByScene = new Map(
@@ -55,6 +48,7 @@ export const activityCatalog = {
   browsing_furniture: {
     scene: 'shop', point: 'shop_sofa', name: { zh: '在家具店看沙发样品', en: 'Looking at sofas in the furniture shop' },
   },
+  ...expandedActivities,
 };
 
 export function stationaryActivity(scene, point) {
@@ -65,8 +59,7 @@ export function stationaryActivity(scene, point) {
 }
 
 export function walkingActivity(scene, from, to) {
-  return scene === 'street_corner' &&
-    crossingEdges.some(([a, b]) => (a === from && b === to) || (a === to && b === from))
+  return crossingEdges[scene]?.some(([a, b]) => (a === from && b === to) || (a === to && b === from))
     ? 'crossing'
     : 'walking';
 }
@@ -82,9 +75,8 @@ export function isTownState(state) {
       return destination === undefined || pointsByScene.has(destination);
     case 'crossing':
       return (
-        scene === 'street_corner' &&
         (destination === undefined || pointsByScene.has(destination)) &&
-        crossingEdges.some((edge) => edge.includes(point))
+        crossingEdges[scene].some((edge) => edge.includes(point))
       );
     default:
       return (

@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   Box3,
   GLTFLoader,
+  MeshoptDecoder,
   OrbitControls,
   OrthographicCamera,
   Scene,
@@ -9,11 +10,35 @@ import {
   Vector3,
   WebGLRenderer,
 } from './vendor/three-town.mjs';
+import { registerEmbeddedWebP } from './embedded-webp.mjs';
 import { makeTownLighting } from './town-lighting.mjs';
 import { makeVisitor } from './visitor.mjs';
 
 const diagonal = new Vector3(0.84, 0.97, 1.34).normalize();
 const streetDiagonal = new Vector3(-0.66, 1.03, 1.36).normalize();
+const viewDirections = {
+  street_corner: streetDiagonal,
+  main_street: [19.5, 48.85, 48.12],
+  east_junction: [18.5, 63, 32],
+  entertainment_street: [27.08, 59.47, 42.92],
+  river_crossing: [38, 50.9, 39.35],
+  amusement_park: [0.45, 0.52, 0.72],
+  arcade: [23, 61.6, 41],
+  cinema: [17.38, 33.17, 28.36],
+  clinic: [22, 26.58, 26.9],
+  collectibles_shop: [17.6, 25.38, 25.26],
+  community_hall: [31.65, 62.23, 55.34],
+  community_reading_house: [24.2, 25.22, 29.35],
+  gym: [0.51, 0.78, 0.70],
+  pet_store: [23, 44.51, 39.31],
+  restaurant: [23, 36.8, 36.45],
+  riverside_plaza: [25, 42.08, 36.3],
+  shade_walk: [31, 39.95, 40.25],
+  supermarket: [28, 31.51, 33.35],
+};
+for (const [scene, direction] of Object.entries(viewDirections)) {
+  if (Array.isArray(direction)) viewDirections[scene] = new Vector3(...direction).normalize();
+}
 const up = new Vector3(0, 1, 0);
 const markerSpacing = 41;
 const markerOffsets = [];
@@ -34,7 +59,13 @@ function disposeModel(root) {
       }
     }
   });
-  for (const resource of resources) resource.dispose();
+  const bitmaps = new Set();
+  for (const resource of resources) {
+    const image = resource.isTexture ? resource.source.data : null;
+    if (typeof ImageBitmap === 'function' && image instanceof ImageBitmap) bitmaps.add(image);
+    resource.dispose();
+  }
+  for (const bitmap of bitmaps) bitmap.close();
 }
 
 function readModel(root, location) {
@@ -50,7 +81,7 @@ function readModel(root, location) {
     }
   });
   if (bounds.isEmpty() || points.size === 0) throw new Error(`Empty location ${location}`);
-  return { root, bounds, points, view: location === 'street_corner' ? streetDiagonal : diagonal };
+  return { root, bounds, points, view: viewDirections[location] ?? diagonal };
 }
 
 export function makeViewer(viewport, { header, footer }, context) {
@@ -78,7 +109,7 @@ export function makeViewer(viewport, { header, footer }, context) {
   let selectedCharacter;
   const fallbackName = context.language.startsWith('zh') ? '住客' : 'Resident';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const loader = new GLTFLoader();
+  const loader = registerEmbeddedWebP(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   let activeModel = null;
   let visible = false;
   let stopped = false;
@@ -224,7 +255,9 @@ export function makeViewer(viewport, { header, footer }, context) {
   function resetView() {
     if (!activeModel) return;
     const center = activeModel.bounds.getCenter(new Vector3());
-    camera.position.copy(center).addScaledVector(activeModel.view, 40);
+    const distance = Math.max(40, activeModel.bounds.getSize(new Vector3()).length());
+    camera.position.copy(center).addScaledVector(activeModel.view, distance);
+    camera.far = Math.max(180, distance * 3);
     controls.target.copy(center);
     camera.zoom = 1;
     resize();

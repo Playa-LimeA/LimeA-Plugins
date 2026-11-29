@@ -27,11 +27,11 @@ function distanceBetween(scene, from, to) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
-function exitOfCrossing(from, to) {
+function exitOfCrossing(scene, from, to) {
   while (true) {
-    const neighbor = locations.street_corner.edges.find(([a, b]) =>
+    const neighbor = locations[scene].edges.find(([a, b]) =>
       ((a === to && b !== from) || (b === to && a !== from)) &&
-      walkingActivity('street_corner', a, b) === 'crossing',
+      walkingActivity(scene, a, b) === 'crossing',
     );
     if (!neighbor) return to;
     const next = neighbor[0] === to ? neighbor[1] : neighbor[0];
@@ -88,6 +88,12 @@ export function makeTownJourney(
 
   if (checkpoint && restart) {
     clock = time;
+    // A model update can move furniture and change which pairs share a clear aisle.
+    if (motion && !locations[scene].edges.some(([a, b]) =>
+      (a === point && b === motion.to) || (b === point && a === motion.to))) {
+      motion = undefined;
+      if (!paused) nextAt = time;
+    }
     if (!paused && motion && (crosswalkExit || goal?.manual || goal?.until > time)) {
       nextAt = time + (motion.endsAt - motion.startsAt);
       motion = { ...motion, startsAt: time, endsAt: nextAt };
@@ -164,14 +170,14 @@ export function makeTownJourney(
       if (crosswalkExit) {
         step = { point: crosswalkExit };
       } else if (scene === 'home' && goal.scene === 'home' && !sameResidence(residence, goal.residence)) {
-        step = nextStop(locations, scene, 'street_corner');
+        step = nextStop(locations, scene, 'street_corner', point);
       } else {
-        step = scene === goal.scene ? { point: goal.point } : nextStop(locations, scene, goal.scene);
+        step = scene === goal.scene ? { point: goal.point } : nextStop(locations, scene, goal.scene, point);
       }
       const [via] = findWalk(locations[scene].edges, point, step.point);
       if (via) {
         if (!crosswalkExit && walkingActivity(scene, point, via) === 'crossing') {
-          crosswalkExit = exitOfCrossing(point, via);
+          crosswalkExit = exitOfCrossing(scene, point, via);
         }
         const distance = distanceBetween(scene, point, via);
         if (distance < 0.001) {

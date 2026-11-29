@@ -161,7 +161,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   box-sizing: border-box;
   overflow: auto;
   padding: 62px var(--town-inset) var(--town-card-reserve, 88px);
@@ -188,8 +188,8 @@
 
 .town-map-board {
   position: relative;
-  width: min(100%, 720px);
-  aspect-ratio: 640 / 500;
+  width: clamp(900px, 100%, 1180px);
+  aspect-ratio: 1400 / 875;
 }
 
 .town-map-art {
@@ -206,9 +206,10 @@
   transform: translate(-50%, -50%);
   box-sizing: border-box;
   min-width: 35px;
-  max-width: 23%;
-  min-height: 31px;
-  padding: 4px 7px;
+  max-width: 75px;
+  min-height: 24px;
+  padding: 3px 5px;
+  font-size: 11px;
   border: 1px solid #81765e;
   border-radius: 7px;
   background: #fff9eb;

@@ -32,9 +32,11 @@ test('each pair of locations connects through its entrance and an accessible vis
     for (const destination of destinationOrder) {
       let current = start;
       let position = visit;
-      for (let doors = 0; current !== destination; doors++) {
-        assert.ok(doors < 2, `${start} → ${destination} went through too many doors`);
-        const { point, next } = nextStop(locations, current, destination);
+      const seen = new Set();
+      while (current !== destination) {
+        assert.ok(!seen.has(current), `${start} → ${destination} looped through ${current}`);
+        seen.add(current);
+        const { point, next } = nextStop(locations, current, destination, position);
         findWalk(locations[current].edges, position, point);
         position = getPortal(markers.get(current), point, next);
         assert.ok(markers.get(next).has(position), `missing ${next}/${position}`);

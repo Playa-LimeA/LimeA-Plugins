@@ -1,6 +1,6 @@
 import { copyFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { generateNavigation } from './src/generate-navigation.mjs';
@@ -21,4 +21,8 @@ await build({
 await copyFile(
   resolve(require.resolve('three'), '../../LICENSE'),
   resolve(root, 'plugin/vendor/THREE-LICENSE.txt'),
+);
+await copyFile(
+  resolve(dirname(require.resolve('meshoptimizer/decoder')), 'LICENSE.md'),
+  resolve(root, 'plugin/vendor/MESHOPTIMIZER-LICENSE.txt'),
 );

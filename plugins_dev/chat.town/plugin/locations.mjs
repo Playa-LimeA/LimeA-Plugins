@@ -1,3 +1,7 @@
+import {
+  expandedConnections, expandedLocations, legacyStreetEdges, legacyStreetMarkers,
+} from './expanded-locations.mjs';
+
 // Each chain follows a clear walking lane between markers in the exported models.
 const lanes = (...paths) =>
   paths.flatMap((path) => path.slice(1).map((point, index) => [path[index], point]));
@@ -9,7 +13,7 @@ const indoors = (name, streetDoor, ...path) => ({
   edges: lanes(['exit_to_street', 'from_street', ...path]),
 });
 
-export const locations = {
+const original = {
   home: {
     name: { zh: '家', en: 'Home' },
     streetDoor: 'enter_home',
@@ -39,6 +43,10 @@ export const locations = {
   street_corner: {
     name: { zh: '街角', en: 'Street Corner' },
     visit: 'north_crosswalk',
+    crossings: [
+      ['south_crosswalk', 'crosswalk_road_south', 'crosswalk_road_north', 'north_crosswalk'],
+      ['side_crosswalk_west', 'side_crosswalk_road_west', 'side_crosswalk_road_east', 'side_crosswalk_east'],
+    ],
     edges: lanes(
       [
         'enter_home',
@@ -112,12 +120,25 @@ export const locations = {
   ),
 };
 
-export const destinationOrder = [
-  'home',
-  'street_corner',
-  'cafe',
-  'park',
-  'bakery',
-  'shop',
-  'supermarket',
-];
+const oldDoors = Object.entries(original).flatMap(([id, { streetDoor }]) => {
+  if (!streetDoor) return [];
+  const streetArrival = streetDoor.replace(/^enter_/, 'from_');
+  return [[['street_corner', streetDoor, streetArrival], [id, 'exit_to_street', 'from_street']]];
+});
+
+export const locations = Object.fromEntries(
+  Object.entries({ ...original, ...expandedLocations }).map(([id, location]) => [
+    id, { ...location, doors: {} },
+  ]),
+);
+locations.street_corner.edges = [...original.street_corner.edges, ...legacyStreetEdges];
+locations.street_corner.markers = legacyStreetMarkers;
+
+for (const [first, second] of [...oldDoors, ...expandedConnections]) {
+  for (const [[scene, point], [next, , arrival]] of [[first, second], [second, first]]) {
+    const neighbors = locations[scene].doors;
+    (neighbors[next] ??= []).push({ point, arrival });
+  }
+}
+
+export const destinationOrder = Object.keys(locations);

@@ -1,7 +1,7 @@
 {
   "id": "chat.town",
   "name": "陪伴小镇",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "apiVersion": 13,
   "hostVersion": ">=0.1.1 <1",
   "entry": "backend.mjs",
@@ -13,7 +13,7 @@
   ],
   "page": {
     "entry": "page.mjs",
-    "description": "入住角色各有自己的家，在同一个小镇生活、出门逛街，也能去其他住客家做客。",
+    "description": "住客各有自己的家，可以沿街出门，在店铺、公园、影院、游乐园和滨河步道生活，也能去其他住客家做客。",
     "author": "Playa",
     "illustration": "assets/banner.png"
   },
@@ -72,7 +72,26 @@
               "park",
               "bakery",
               "shop",
-              "supermarket"
+              "supermarket",
+              "main_street",
+              "east_junction",
+              "entertainment_street",
+              "river_crossing",
+              "amusement_park",
+              "arcade",
+              "cinema",
+              "clinic",
+              "collectibles_shop",
+              "community_hall",
+              "community_reading_house",
+              "convenience_store",
+              "electronics_store",
+              "flower_shop",
+              "gym",
+              "pet_store",
+              "restaurant",
+              "riverside_plaza",
+              "shade_walk"
             ]
           }
         },
@@ -99,7 +118,26 @@
               "park",
               "bakery",
               "shop",
-              "supermarket"
+              "supermarket",
+              "main_street",
+              "east_junction",
+              "entertainment_street",
+              "river_crossing",
+              "amusement_park",
+              "arcade",
+              "cinema",
+              "clinic",
+              "collectibles_shop",
+              "community_hall",
+              "community_reading_house",
+              "convenience_store",
+              "electronics_store",
+              "flower_shop",
+              "gym",
+              "pet_store",
+              "restaurant",
+              "riverside_plaza",
+              "shade_walk"
             ]
           }
         },
@@ -162,7 +200,9 @@
       "entry": "panel.mjs",
       "icon": "assets/icon.png",
       "placement": "tab",
-      "modes": ["chat"]
+      "modes": [
+        "chat"
+      ]
     }
   ],
   "resources": [
@@ -183,12 +223,33 @@
     "visitor.mjs",
     "vendor/three-town.mjs",
     "assets/town-map.svg",
+    "expanded-locations.mjs",
+    "embedded-webp.mjs",
     "assets/home.glb",
     "assets/street_corner.glb",
     "assets/cafe.glb",
     "assets/park.glb",
     "assets/bakery.glb",
     "assets/shop.glb",
-    "assets/supermarket.glb"
+    "assets/supermarket.glb",
+    "assets/main_street.glb",
+    "assets/east_junction.glb",
+    "assets/entertainment_street.glb",
+    "assets/river_crossing.glb",
+    "assets/amusement_park.glb",
+    "assets/arcade.glb",
+    "assets/cinema.glb",
+    "assets/clinic.glb",
+    "assets/collectibles_shop.glb",
+    "assets/community_hall.glb",
+    "assets/community_reading_house.glb",
+    "assets/convenience_store.glb",
+    "assets/electronics_store.glb",
+    "assets/flower_shop.glb",
+    "assets/gym.glb",
+    "assets/pet_store.glb",
+    "assets/restaurant.glb",
+    "assets/riverside_plaza.glb",
+    "assets/shade_walk.glb"
   ]
 }

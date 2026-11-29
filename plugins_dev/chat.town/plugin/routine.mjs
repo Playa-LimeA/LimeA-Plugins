@@ -70,10 +70,14 @@ export function chooseRoutineActivity({ preference, at, scene, recent, sequence,
   const outside = recent.filter((item) => item.scene !== 'home').length;
   const canGoOut = atHome || (outside < 2 && scene !== 'bakery');
   const outdoors = morning
-    ? ['browsing_bread', 'watching_water']
+    ? ['browsing_bread', 'watching_water', 'resting_in_shade', 'gym_running', 'main_street_wait']
     : evening
-      ? ['browsing_produce', 'browsing_bread', ...(hour < 20 ? ['watching_water'] : [])]
-      : ['watching_water', 'browsing_cafe', 'browsing_produce', 'browsing_furniture', 'browsing_bread'];
+      ? ['browsing_produce', 'browsing_bread', 'watching_film', 'playing_arcade',
+        'eating_at_restaurant', 'shopping_convenience', ...(hour < 20 ? ['watching_water'] : [])]
+      : ['watching_water', 'browsing_cafe', 'browsing_produce', 'browsing_furniture', 'browsing_bread',
+        'reading_at_library', 'trying_electronics', 'browsing_flowers', 'browsing_collectibles',
+        'visiting_adoption_yard', 'watching_ferris_wheel', 'exploring_entertainment_street',
+        'visiting_riverside_plaza', 'watching_river', 'attending_community_event', 'visiting_river_dock'];
   const indoors = morning
     ? ['watching_street', 'resting_sofa', ...(!hadBreakfast ? ['having_breakfast'] : [])]
     : evening

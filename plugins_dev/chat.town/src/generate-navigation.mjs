@@ -1,9 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { destinationOrder, locations } from '../plugin/locations.mjs';
-import { getPortal, nextStop } from '../plugin/routes.mjs';
+import { findWalk, getPortal, nextStop } from '../plugin/routes.mjs';
+import { activityCatalog } from '../plugin/town-state.mjs';
 
-function parseGlb(payload) {
+export function parseGlb(payload) {
   if (
     payload.length < 20 ||
     payload.toString('ascii', 0, 4) !== 'glTF' ||
@@ -18,9 +19,7 @@ function parseGlb(payload) {
   return JSON.parse(payload.toString('utf8', 20, end));
 }
 
-export function markerNavigation(document, scene) {
-  const points = new Map();
-
+export function modelNodes(document, callback) {
   function visit(index, parent) {
     const node = document.nodes[index];
     const local = node.matrix
@@ -31,28 +30,34 @@ export function markerNavigation(document, scene) {
           new Vector3().fromArray(node.scale ?? [1, 1, 1]),
         );
     const world = new Matrix4().multiplyMatrices(parent, local);
-    const marker = node.extras;
-    if (marker?.scene_id === scene && typeof marker.point_id === 'string') {
-      const point = marker.point_id;
-      if (points.has(point)) throw new Error(`Duplicate route marker ${scene}/${point}`);
-      const position = new Vector3().setFromMatrixPosition(world).toArray().map((value) =>
-        Number(value.toFixed(6)),
-      );
-      if (position.some((value) => !Number.isFinite(value))) {
-        throw new Error(`Invalid route position ${scene}/${point}`);
-      }
-      points.set(point, {
-        position,
-        ...(typeof marker.target_scene === 'string' ? { target_scene: marker.target_scene } : {}),
-        ...(typeof marker.arrival_point === 'string' ? { arrival_point: marker.arrival_point } : {}),
-        ...(marker.connection_ready === false ? { connection_ready: false } : {}),
-      });
-    }
+    callback(node, world);
     for (const child of node.children ?? []) visit(child, world);
   }
 
   const identity = new Matrix4();
   for (const node of document.scenes[document.scene ?? 0].nodes ?? []) visit(node, identity);
+}
+
+export function markerNavigation(document, scene) {
+  const points = new Map();
+  modelNodes(document, (node, world) => {
+    const marker = node.extras;
+    if (marker?.scene_id !== scene || typeof marker.point_id !== 'string') return;
+    const point = marker.point_id;
+    if (points.has(point)) throw new Error(`Duplicate route marker ${scene}/${point}`);
+    const position = new Vector3().setFromMatrixPosition(world).toArray().map((value) =>
+      Number(value.toFixed(6)),
+    );
+    if (position.some((value) => !Number.isFinite(value))) {
+      throw new Error(`Invalid route position ${scene}/${point}`);
+    }
+    points.set(point, {
+      position,
+      ...(typeof marker.target_scene === 'string' ? { target_scene: marker.target_scene } : {}),
+      ...(typeof marker.arrival_point === 'string' ? { arrival_point: marker.arrival_point } : {}),
+      ...(marker.connection_ready === false ? { connection_ready: false } : {}),
+    });
+  });
   return points;
 }
 
@@ -68,14 +73,34 @@ export async function readNavigation() {
   }
 
   for (const [scene, points] of scenes) {
-    for (const destination of destinationOrder) {
-      const step = nextStop(locations, scene, destination);
-      if (!step.next) continue;
-      const arrival = getPortal(points, step.point, step.next);
-      if (!scenes.get(step.next).has(arrival)) {
-        throw new Error(`Missing portal arrival ${step.next}/${arrival}`);
+    const { doors, edges, visit, crossings = [] } = locations[scene];
+    for (const point of new Set(edges.flat())) findWalk(edges, visit, point);
+    const crossingPoints = new Set();
+    for (const chain of crossings) {
+      for (const [index, point] of chain.entries()) {
+        if (crossingPoints.has(point)) throw new Error(`Overlapping crossing at ${scene}/${point}`);
+        crossingPoints.add(point);
+        if (index && !edges.some(([a, b]) =>
+          (a === chain[index - 1] && b === point) || (b === chain[index - 1] && a === point))) {
+          throw new Error(`Missing crossing edge in ${scene}/${point}`);
+        }
       }
     }
+    for (const [next, portals] of Object.entries(doors)) {
+      for (const { point, arrival: expected } of portals) {
+        const arrival = getPortal(points, point, next);
+        if (arrival !== expected || !scenes.get(next).has(arrival)) {
+          throw new Error(`Missing portal arrival ${next}/${arrival}`);
+        }
+        findWalk(edges, visit, point);
+        findWalk(locations[next].edges, arrival, locations[next].visit);
+      }
+    }
+    for (const destination of destinationOrder) nextStop(locations, scene, destination);
+  }
+  for (const { scene, point } of Object.values(activityCatalog)) {
+    if (!scenes.get(scene)?.has(point)) throw new Error(`Missing activity ${scene}/${point}`);
+    findWalk(locations[scene].edges, locations[scene].visit, point);
   }
 
   return Object.fromEntries(

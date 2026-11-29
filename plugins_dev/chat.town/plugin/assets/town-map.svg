@@ -1,5 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" fill="none" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 875" fill="none" role="img" aria-labelledby="map-title map-description">
+  <title id="map-title">陪伴小镇总图 · 滨河布局</title>
+  <desc id="map-description">原有街区在主街西侧。北侧是书屋、餐厅和潮玩娱乐街，南侧设宠物店与领养小院。东侧大道从公交站旁过桥去游乐园。树阴步道连接河岸步道和木栈桥，南岸设社区活动馆、滨河广场和小码头，广场可步行到游乐园。公园路口、东街口和南岸街角标在三处主要过街点旁。</desc>
   <defs>
+    <style>
+      .area-title { fill: #726e55; font: 600 13px "Microsoft YaHei", "PingFang SC", sans-serif; text-anchor: middle; letter-spacing: 1px; }
+      .road-name { fill: #f6efda; font: 600 12px "Microsoft YaHei", "PingFang SC", sans-serif; text-anchor: middle; letter-spacing: 1.1px; }
+      .tag rect { fill: #fff8eb; stroke: #af9d80; stroke-width: 1; }
+      .tag text { fill: #33483b; font: 600 14px "Microsoft YaHei", "PingFang SC", sans-serif; text-anchor: middle; }
+      .planned rect { fill: #fff9ee; stroke: #bca17f; }
+      .planned circle { fill: #be794d; }
+      .district { fill: #736953; font: 600 14px "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: 1.25px; }
+      .minor { fill: #786f57; font: 12px "Microsoft YaHei", "PingFang SC", sans-serif; text-anchor: middle; }
+      .parcel { stroke-width: 1.15; }
+      .old-block { fill: #eee4d0; stroke: #d5c3a4; }
+      .green { fill: #dce1c3; stroke: #b5c39d; }
+      .retail { fill: #f1dec6; stroke: #d9bc97; }
+      .leisure { fill: #ead6da; stroke: #c1a1aa; }
+      .tech { fill: #dbe2e5; stroke: #aebbc4; }
+      .service { fill: #dce6d8; stroke: #aabda8; }
+      .awning { fill: var(--awning, #d8b38a); }
+    </style>
     <pattern id="pavers" width="12" height="12" patternUnits="userSpaceOnUse">
       <path d="M0 0h12M0 6h12M4 0v6m4 0v6" fill="none" stroke="#b3a690" stroke-opacity=".34" stroke-width=".65"/>
     </pattern>
@@ -31,126 +51,446 @@
       <rect x="24" width="3.5" height="32" rx=".7"/>
       <rect x="32" width="3.5" height="32" rx=".7"/>
     </g>
+    <path id="town-roads" d="M440 27h46v193q0 19 19 19h280q19 0 19-19V27h52v193q0 19 19 19h486q12 0 12 12v61q0 12-12 12H875q-19 0-19 19v166h-52V343q0-19-19-19H39q-12 0-12-12v-61q0-12 12-12h382q19 0 19-19z"/>
+    <g id="paw" fill="#f4dfbe">
+      <ellipse cx="0" cy="2.5" rx="4.6" ry="3.3"/>
+      <circle cx="-5.3" cy="-2.6" r="1.8"/><circle cx="-1.7" cy="-5" r="1.8"/>
+      <circle cx="1.7" cy="-5" r="1.8"/><circle cx="5.3" cy="-2.6" r="1.8"/>
+    </g>
+    <g id="porch-shop">
+      <rect x="3" y="5" width="78" height="69" rx="5" fill="#776e53" opacity=".19"/>
+      <rect x="1" y="1" width="78" height="69" rx="5" fill="var(--wall, #e7d4b2)" stroke="#a48e73"/>
+      <path d="M0 39V3h80v36l-5 6H5z" fill="var(--roof, #a98267)" stroke="var(--edge, #8d735c)" stroke-width="1.15" stroke-linejoin="round"/>
+      <path d="M2 5h76v34H2z" fill="url(#seams)"/>
+      <path d="M4 45h72v6H4z" class="awning"/>
+      <path d="M9 55h21v8H9zm40 0h21v8H49z" fill="var(--glass, #a99f89)" stroke="#90866c" stroke-width=".65"/>
+      <path d="M19 55v8m40-8v8" stroke="#eadda9" stroke-width=".65"/>
+      <use href="#door" x="40" y="68"/>
+    </g>
+    <g id="lamp">
+      <circle cx="1" cy="1" r="3.7" fill="#787266" opacity=".24"/>
+      <path d="M0 2v-7h4" stroke="#85816c" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="4" cy="-5" r="2.6" fill="#e9cf96" stroke="#998961" stroke-width=".8"/>
+    </g>
+    <g id="planter">
+      <rect x="-6" y="-3" width="12" height="7" rx="2" fill="#c38e70" stroke="#a8795f" stroke-width=".65"/>
+      <circle cx="-3" cy="-2" r="3" fill="#a7b48a"/>
+      <circle cx="2" cy="-3" r="3" fill="#a0ae82"/>
+    </g>
   </defs>
 
-  <rect x="13" y="13" width="614" height="474" rx="31" fill="#e9decd"/>
-  <rect x="17" y="16" width="606" height="466" rx="29" fill="#f5eddf" stroke="#d2c4ae"/>
-  <path d="M42 222h373q17 0 17-16V37h67v181q0 9 10 9h89v116H42z" fill="#e4d8c4"/>
-  <path d="M42 222h373q17 0 17-16V37h67v181q0 9 10 9h89v116H42z" fill="url(#pavers)"/>
+  <rect x="4" y="6" width="1392" height="865" rx="34" fill="#e9decd"/>
+  <rect x="8" y="8" width="1384" height="856" rx="31" fill="#f5eddf" stroke="#d2c4ae"/>
+  <rect x="20" y="21" width="602" height="470" rx="20" stroke="#c69e67" stroke-width="1.3" stroke-dasharray="8 6"/>
 
-  <!-- Square lots and verges keep the street edges readable at small widths. -->
-  <path d="M39 59q0-13 13-13h226v172H39z" fill="#eee3d0" stroke="#ddd0b9"/>
-  <path d="M292 52q0-13 13-13h102q14 0 14 14v165H292z" fill="#d5dcba" stroke="#abb99a"/>
-  <path d="M507 44q0-9 9-9h72q13 0 13 13v171h-94z" fill="#efe2c9" stroke="#dbcdb2"/>
-  <path d="M38 347h294v106q0 12-12 12H53q-15 0-15-15z" fill="#e1e0c2" stroke="#c5c7a4"/>
-  <path d="M347 347h253v103q0 15-15 15H347z" fill="#e6e4ca" stroke="#cecdb3"/>
+  <!-- The south bank is drawn underneath the avenue and its bridge. -->
+  <g id="south-bank" fill="none">
+    <defs>
+      <path id="south-river-channel" d="M18 550c97-14 159-11 233-5 71 6 122 9 187 2 100-10 209-18 316-17 91 0 138 7 217 18 68 10 130 10 191 7 81-4 143-15 220-20v58c-96 15-157 17-229 10-63-6-137-12-209-13-157-3-287 18-432 19-90 1-173-2-254-6-102-5-158-2-240 8z"/>
+      <pattern id="south-river-ripple" width="56" height="22" patternUnits="userSpaceOnUse">
+        <path d="M-1 6q7-5 14 0t14 0 14 0 14 0m-41 11q7-5 14 0t14 0 14 0 14 0M-1 17q7-5 14 0" stroke="#e3efdf" stroke-opacity=".55" stroke-width=".95"/>
+      </pattern>
+      <pattern id="south-bridge-planks" width="24" height="7" patternUnits="userSpaceOnUse">
+        <path d="M0 1h24" stroke="#8d6c4e" stroke-width=".7" stroke-opacity=".44"/>
+        <path d="M0 2h24" stroke="#efdab0" stroke-width="1.1" stroke-opacity=".55"/>
+      </pattern>
+      <path id="south-coaster-track" d="M1097 780c19-44 50-62 75-39 13 12 18 39 44 43 28 4 68-17 111-65"/>
+      <g id="south-wheel-cabin">
+        <rect x="-7" y="-5" width="14" height="11" rx="3" fill="currentColor" stroke="#997066" stroke-width=".85"/>
+        <path d="M-4-1h8" stroke="#f5e1cf" stroke-width="1" stroke-linecap="round"/>
+      </g>
+    </defs>
 
-  <!-- The north road joins the main street at a T junction. -->
-  <path d="M43 242h384q15 0 15-15V32h47v195q0 15 15 15h94q10 0 10 10v65q0 10-10 10H43q-10 0-10-10v-65q0-10 10-10z" fill="#858f87" stroke="#748076" stroke-width="1.3"/>
-  <path d="M47 250h384q19 0 19-20V37m31 0v191q0 22 22 22h90M47 320h546" stroke="#a9b0a1" stroke-width="1" stroke-linecap="round"/>
-  <path d="M51 284h36m74 0h112m71 0h101m60 0h79M465.5 44v136m0 53v20" stroke="#d8d9bc" stroke-width="1.25" stroke-dasharray="8 7" stroke-linecap="round"/>
-  <path d="M109 218v18m0 96v18m315-151h12m58 0h10" stroke="#b7ad95" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4"/>
-  <use href="#zebra" transform="translate(97 252) scale(.72 2.03)"/>
-  <use href="#zebra" transform="translate(485 187) rotate(90) scale(.65 1.22)"/>
+    <use href="#south-river-channel" fill="#abc9be" stroke="#88a99e" stroke-width="1.2"/>
+    <use href="#south-river-channel" fill="url(#south-river-ripple)"/>
+    <path d="M22 546c182-23 260 15 410-3 88-10 204-21 306-19 100 2 162 10 237 21 115 16 241 10 404-14M20 614c100-13 156-13 257-8 124 6 230 10 355 0 180-14 259-21 383-14 93 6 200 24 365 4" stroke="#d0d2b0" stroke-width="3.2" stroke-linecap="round"/>
 
-  <!-- Café terrace and furniture workshop -->
-  <path d="M42 190h233v28H42z" fill="#dacfba"/>
-  <path d="M42 190h233v28H42z" fill="url(#pavers)"/>
-  <rect x="57" y="88" width="85" height="83" rx="5" fill="#bdab91" opacity=".28"/>
-  <rect x="54" y="84" width="85" height="82" rx="5" fill="#ecd1a7" stroke="#a48e73"/>
-  <path d="M53 126V81h87v45l-6 5H59z" fill="#aa785b" stroke="#856654" stroke-width="1.15" stroke-linejoin="round"/>
-  <path d="M55 84h83v41H55z" fill="url(#seams)"/>
-  <path d="M57 131h79v8H57z" fill="#dcbf9b"/>
-  <path d="M54 136h14v10H54zm28 0h14v10H82zm28 0h14v10h-14z" fill="#9d765e"/>
-  <path d="M68 136h14v10H68zm28 0h14v10H96zm28 0h15v10h-15z" fill="#e6d4bb"/>
-  <use href="#door" transform="translate(109 166)"/>
-  <g fill="#f0e6cf" stroke="#a7906d" stroke-width="1">
-    <circle cx="56" cy="202" r="5"/><circle cx="76" cy="202" r="5"/><circle cx="126" cy="202" r="5"/>
+    <path d="M32 519c85-13 156-13 244-6 101 8 159 10 253-1 114-14 222-20 322-19 93 1 171 12 251 19 80 7 141 4 257-10" stroke="#e1d5b7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 519c85-13 156-13 244-6 101 8 159 10 253-1 114-14 222-20 322-19 93 1 171 12 251 19 80 7 141 4 257-10" stroke="#f3e8cd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M451 519h38v11h-38zm6 86h26v7h-26z" fill="url(#pavers)"/>
+    <rect x="457" y="522" width="29" height="92" rx="4" fill="#78876a" opacity=".2"/>
+    <rect x="458" y="520" width="24" height="92" rx="3" fill="#c7a77c" stroke="#937552" stroke-width="1.05"/>
+    <rect x="458" y="521" width="24" height="90" rx="3" fill="url(#south-bridge-planks)"/>
+    <path d="M458 525v82m24-82v82" stroke="#9b7a54" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M470 612v16" stroke="#e6d9ba" stroke-width="8" stroke-linecap="round"/>
+
+    <use href="#tree" x="99" y="531"/>
+    <use href="#bench" x="155" y="523"/>
+    <use href="#shrub" x="218" y="526"/>
+    <use href="#lamp" x="386" y="534"/>
+    <use href="#shrub" x="508" y="528"/>
+    <use href="#bench" x="571" y="519"/>
+    <use href="#tree" x="636" y="517"/>
+    <use href="#lamp" x="718" y="509"/>
+    <use href="#tree" x="928" y="515"/>
+    <use href="#bench" x="978" y="524"/>
+    <use href="#shrub" x="1092" y="531"/>
+    <use href="#lamp" x="1201" y="533"/>
+    <use href="#tree" x="1276" y="523"/>
+
+    <g id="community-hall">
+      <rect x="36" y="630" width="369" height="191" rx="12" fill="#e9e4ce" stroke="#c6ba9b" stroke-width="1.2"/>
+      <rect x="48" y="641" width="345" height="167" rx="9" fill="#e8e9d2" stroke="#d6d2b4" stroke-width=".75"/>
+      <path d="M405 720h-28q-14 0-14 15v25q0 13-14 13H96q-16 0-16-16v-20" stroke="#dcd3b6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M405 720h-28q-14 0-14 15v25q0 13-14 13H96q-16 0-16-16v-20" stroke="#f2ead6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M126 747h205v34H126z" fill="#eee4cf"/>
+      <path d="M126 747h205v34H126z" fill="url(#pavers)"/>
+      <ellipse cx="208" cy="792" rx="62" ry="11" fill="#d5debb" stroke="#c0caa7"/>
+      <path d="M167 794c25-8 52-8 81-1" stroke="#e9ecd2" stroke-width="1.2" stroke-linecap="round"/>
+
+      <path d="M86 668h157v35h111v56H235v3H86z" fill="#726553" opacity=".16"/>
+      <rect x="218" y="701" width="78" height="51" rx="4" fill="#d1b592" stroke="#a98a65"/>
+      <path d="M226 703h62v20h-62z" fill="#baae95" stroke="#9c8e77"/>
+      <path d="M232 708h50m-50 5h50m-50 5h50" stroke="#dcd0b8" stroke-width="1.2" stroke-linecap="round"/>
+
+      <rect x="81" y="663" width="165" height="91" rx="7" fill="#e9ceb0" stroke="#ac8e71"/>
+      <path d="M78 714v-49l13-11h142l15 11v49l-12 9H90z" fill="#ae806a" stroke="#886453" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M83 709v-42l12-9h133l15 9v42l-9 8H93z" fill="url(#seams)"/>
+      <path d="M91 680h144m-144-2 8-20m127 0 9 20" stroke="#8d6858" stroke-opacity=".6" stroke-width="1.25" stroke-linecap="round"/>
+      <path d="M95 726h137m-130 15h32m38 0h53" stroke="#a78a72" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="105" y="729" width="24" height="8" rx="2" fill="#b5b19a" stroke="#928d76" stroke-width=".7"/>
+      <rect x="197" y="729" width="24" height="8" rx="2" fill="#b5b19a" stroke="#928d76" stroke-width=".7"/>
+      <rect x="146" y="726" width="35" height="28" rx="3" fill="#e2c6a1" stroke="#b09472"/>
+      <use href="#door" x="163.5" y="745"/>
+      <path d="M148 757h31m-34 3h37" stroke="#bf9e78" stroke-width="1.35" stroke-linecap="round"/>
+
+      <rect x="274" y="688" width="81" height="67" rx="5" fill="#e1ccb0" stroke="#a5876d"/>
+      <path d="M272 723v-34l8-8h68l9 8v34l-7 7h-71z" fill="#8e9f82" stroke="#687e69" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M278 721v-32l5-4h62l7 4v32l-4 4h-66z" fill="url(#seams)"/>
+      <path d="M285 703h59" stroke="#6e836c" stroke-width="1.15" stroke-opacity=".72" stroke-linecap="round"/>
+      <rect x="280" y="734" width="18" height="8" rx="1.5" fill="#b9b59c" stroke="#96917b" stroke-width=".65"/>
+      <rect x="329" y="734" width="18" height="8" rx="1.5" fill="#b9b59c" stroke="#96917b" stroke-width=".65"/>
+      <use href="#door" x="313" y="748"/>
+
+      <use href="#tree" x="61" y="655"/>
+      <use href="#tree" x="379" y="655"/>
+      <use href="#tree" x="59" y="795"/>
+      <use href="#tree" x="381" y="796"/>
+      <use href="#shrub" x="66" y="707"/>
+      <use href="#shrub" x="259" y="653"/>
+      <use href="#shrub" x="92" y="798"/>
+      <use href="#shrub" x="361" y="796"/>
+      <use href="#lamp" x="101" y="773"/>
+      <use href="#lamp" x="359" y="741"/>
+      <use href="#bench" x="261" y="790"/>
+      <use href="#bench" x="137" y="790"/>
+      <use href="#planter" x="121" y="758"/>
+      <use href="#planter" x="200" y="759"/>
+      <use href="#planter" x="338" y="760"/>
+    </g>
+
+    <g id="riverside-plaza">
+      <rect class="parcel green" x="420" y="630" width="372" height="191" rx="12"/>
+      <path d="M420 723h33q9 0 9-9v-55q0-14 16-14h272q18 0 18 18v51q0 9 9 9h27" stroke="#d4c8aa" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M420 723h33q9 0 9-9v-55q0-14 16-14h272q18 0 18 18v51q0 9 9 9h27" stroke="#f1e8d2" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M470 612v33m176-12v23" stroke="#f1e8d2" stroke-width="13" stroke-linecap="round"/>
+
+      <rect x="467" y="657" width="291" height="119" rx="12" fill="#e6dac1" stroke="#bfb08f" stroke-width="1.15"/>
+      <rect x="469" y="659" width="287" height="115" rx="11" fill="url(#pavers)"/>
+      <path d="M470 725h88m98 0h99m-147 44v-14m0-99v14" stroke="#d0bd9d" stroke-width="2"/>
+      <path d="M483 669h48m-48 94h48m162-94h51m-51 94h51" stroke="#f6edda" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M457 722h19m274 0h25" stroke="#f1e8d2" stroke-width="14" stroke-linecap="round"/>
+
+      <g id="plaza-fountain" transform="translate(607 721)">
+        <ellipse cx="2" cy="4" rx="34" ry="28" fill="#8b8f76" opacity=".17"/>
+        <ellipse rx="34" ry="28" fill="#f0e5cb" stroke="#ac9d85" stroke-width="1.25"/>
+        <ellipse rx="27" ry="21" fill="#a7c6ba" stroke="#83a295" stroke-width="1.2"/>
+        <ellipse rx="15" ry="11" stroke="#dfede0" stroke-width="1.2"/>
+        <ellipse rx="9" ry="7" fill="#d7c5a7" stroke="#9e997d"/>
+        <path d="M0 1v-10m0 8q-8-7-12 0m12 0q8-7 12 0" stroke="#f0f4e8" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+
+      <g>
+        <use href="#bench" x="514" y="703"/>
+        <use href="#bench" x="514" y="748"/>
+        <use href="#bench" x="700" y="703"/>
+        <use href="#bench" x="700" y="748"/>
+        <use href="#tree" x="440" y="657"/>
+        <use href="#tree" x="439" y="759"/>
+        <use href="#tree" x="777" y="655"/>
+        <use href="#tree" x="777" y="767"/>
+        <use href="#tree" x="451" y="799"/>
+        <use href="#tree" x="747" y="803"/>
+        <use href="#shrub" x="474" y="795"/>
+        <use href="#shrub" x="768" y="794"/>
+        <use href="#shrub" x="437" y="688"/>
+        <use href="#lamp" x="477" y="666"/>
+        <use href="#lamp" x="747" y="667"/>
+        <use href="#lamp" x="477" y="763"/>
+        <use href="#lamp" x="747" y="761"/>
+      </g>
+
+      <g stroke-width=".85">
+        <rect x="501" y="785" width="35" height="20" rx="3" fill="#dab390" stroke="#ae856d"/>
+        <path d="M504 787h29v10h-29z" fill="#bf8b79"/>
+        <path d="M509 787v10m6-10v10m6-10v10m6-10v10" stroke="#edd1b4"/>
+        <rect x="546" y="785" width="35" height="20" rx="3" fill="#d4c7a0" stroke="#9b9471"/>
+        <path d="M549 787h29v10h-29z" fill="#9eac8c"/>
+        <path d="M554 787v10m6-10v10m6-10v10m6-10v10" stroke="#e6dcc0"/>
+        <circle cx="613" cy="797" r="6" fill="#e4d7b6" stroke="#b49c7b"/>
+        <circle cx="637" cy="797" r="6" fill="#e4d7b6" stroke="#b49c7b"/>
+      </g>
+
+      <g id="small-pier">
+        <path d="M644 629v-44m-27-8h63" stroke="#6c8a7a" stroke-width="29" stroke-linecap="round" opacity=".17" transform="translate(3 3)"/>
+        <path d="M607 558h81v25h-28v49h-28v-49h-25z" fill="#c8a77f" stroke="#98785a" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M608 559h79v23h-28v49h-26v-49h-25z" fill="url(#south-bridge-planks)"/>
+        <path d="M610 560h75m-75 2v17m75-17v17m-74 1h21m28 0h24m-51 4v41m26-41v41" stroke="#a28261" stroke-width="1.4" stroke-linecap="round"/>
+        <g fill="#9f7d59" stroke="#e0bf96" stroke-width=".65">
+          <circle cx="610" cy="561" r="2.8"/><circle cx="685" cy="561" r="2.8"/>
+          <circle cx="610" cy="580" r="2.8"/><circle cx="685" cy="580" r="2.8"/>
+          <circle cx="633" cy="610" r="2.6"/><circle cx="659" cy="610" r="2.6"/>
+        </g>
+        <use href="#bench" x="629" y="568"/>
+        <use href="#bench" x="666" y="568"/>
+      </g>
+    </g>
+    <path d="M397 720h6q8 0 16 3h9" stroke="#d4c8aa" stroke-width="17" stroke-linecap="round"/>
+    <path d="M397 720h6q8 0 16 3h9" stroke="#f2ead6" stroke-width="13" stroke-linecap="round"/>
+
+    <rect x="875" y="630" width="488" height="194" rx="15" fill="#ead2d2" stroke="#b68b96" stroke-width="1.3"/>
+    <rect x="886" y="641" width="466" height="172" rx="12" fill="#eddbd5" stroke="#d0aeb0" stroke-width=".75"/>
+    <path d="M861 723h44c9 0 19-8 19-16v-30c0-10 9-19 20-19h99c19 0 21 21 21 36v49c0 29 15 54 42 54h191c24 0 43-16 43-44v-71" stroke="#f4e6d2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M873 710v25m7-26v27m-10-22h13" stroke="#aa7b75" stroke-width="2" stroke-linecap="round"/>
+    <rect x="886" y="716" width="27" height="15" rx="2" fill="url(#pavers)"/>
+
+    <circle cx="1001" cy="731" r="64" fill="#e6c9c4" stroke="#ca9fa1" stroke-width="1.15"/>
+    <circle cx="1001" cy="731" r="53" fill="#efdcd2" stroke="#9e7485" stroke-width="3"/>
+    <circle cx="1001" cy="731" r="44" stroke="#c2999d" stroke-width="1.5"/>
+    <path d="M1001 678v106m-53-53h106m-90-37 74 74m-74 0 74-74" stroke="#b78898" stroke-width="1.3"/>
+    <circle cx="1001" cy="731" r="10" fill="#d8b08e" stroke="#a67d69" stroke-width="1"/>
+    <circle cx="1001" cy="731" r="3.3" fill="#faecd2"/>
+    <use href="#south-wheel-cabin" x="1001" y="678" color="#bf8c86"/>
+    <use href="#south-wheel-cabin" x="1039" y="694" color="#d6ae87"/>
+    <use href="#south-wheel-cabin" x="1054" y="731" color="#98afa0"/>
+    <use href="#south-wheel-cabin" x="1039" y="768" color="#bf8c86"/>
+    <use href="#south-wheel-cabin" x="1001" y="784" color="#d6ae87"/>
+    <use href="#south-wheel-cabin" x="964" y="768" color="#98afa0"/>
+    <use href="#south-wheel-cabin" x="948" y="731" color="#bf8c86"/>
+    <use href="#south-wheel-cabin" x="964" y="694" color="#98afa0"/>
+
+    <use href="#south-coaster-track" transform="translate(0 4)" stroke="#ae8d83" stroke-width="8" opacity=".23" stroke-linecap="round"/>
+    <use href="#south-coaster-track" stroke="#a47482" stroke-width="9" stroke-linecap="round"/>
+    <use href="#south-coaster-track" stroke="#e6c7bd" stroke-width="5" stroke-linecap="round"/>
+    <use href="#south-coaster-track" stroke="#a47482" stroke-width="5" stroke-dasharray="1.3 5"/>
+    <g transform="translate(1161 735) rotate(26)">
+      <rect x="-9" y="-4" width="18" height="8" rx="3" fill="#9e827f" stroke="#89616f" stroke-width=".8"/>
+      <path d="M-5-2v4m4-4v4m4-4v4" stroke="#e8cfba" stroke-width="1.1"/>
+    </g>
+
+    <use href="#lamp" x="898" y="707"/>
+    <use href="#lamp" x="943" y="662"/>
+    <use href="#tree" x="900" y="785"/>
+    <use href="#shrub" x="920" y="792"/>
+    <use href="#bench" x="1087" y="797"/>
+    <use href="#shrub" x="1244" y="801"/>
+    <use href="#tree" x="1328" y="650"/>
+    <use href="#bench" x="1310" y="671"/>
+    <use href="#shrub" x="1332" y="782"/>
   </g>
-  <path d="M51 209h10m10 0h10m40 0h10" stroke="#ad8e69" stroke-width="1.25" stroke-linecap="round"/>
-  <use href="#tree" x="158" y="198"/>
-  <use href="#shrub" x="153" y="94"/>
-  <use href="#shrub" x="54" y="62"/>
-  <use href="#tree" x="68" y="63"/>
-  <use href="#tree" x="152" y="63"/>
 
-  <rect x="186" y="83" width="84" height="94" rx="4" fill="#9c9e87" opacity=".24"/>
-  <rect x="183" y="81" width="84" height="90" rx="4" fill="#d7d0b5" stroke="#96977d"/>
-  <path d="M182 117V78h86v42l-4 6h-77z" fill="#859980" stroke="#6a816b" stroke-width="1.25" stroke-linejoin="round"/>
-  <path d="M184 80h82v41h-82z" fill="url(#seams)"/>
-  <path d="M190 131h23m25 0h22" stroke="#9e9f84" stroke-width="2" stroke-linecap="round"/>
-  <use href="#door" transform="translate(235 171)"/>
-  <use href="#bench" x="253" y="204"/>
-  <use href="#shrub" x="276" y="192"/>
-  <use href="#tree" x="191" y="200"/>
-  <use href="#tree" x="270" y="63"/>
+  <path id="sidewalk-network" d="M27 222h1346v120H27zM430 27h66v217h-66zM795 27h70v493h-70z" fill="var(--sidewalk-fill, #e5d9c5)"/>
+  <use href="#sidewalk-network" style="--sidewalk-fill:url(#pavers)"/>
+  <use href="#town-roads" fill="#858f87" stroke="#748076" stroke-width="1.15"/>
+  <path d="M41 247h381q25 0 25-27V34m32 0v186q0 27 28 27h278q27 0 27-27V34m36 0v186q0 27 27 27h485
+    M41 316h742q29 0 29 27v145m36 0V343q0-27 27-27h486" stroke="#aeb5a8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M38 281h35m47 0h111m69 0h213m118 0h128m41 0h18m23 0h21m49 0h442
+    M463 38v107m0 42v50M830 38v124m0 43v45m0 93v34m0 76v58" stroke="#e3e1c8" stroke-width="1.45" stroke-dasharray="9 8" stroke-linecap="round"/>
+  <use href="#zebra" transform="translate(78 250) scale(.94 1.98)"/>
+  <use href="#zebra" transform="translate(770 250) scale(.92 1.98)"/>
+  <use href="#zebra" transform="translate(869 250) scale(.91 1.98)"/>
+  <use href="#zebra" transform="translate(484 155) rotate(90) scale(.75 1.31)"/>
+  <use href="#zebra" transform="translate(851 169) rotate(90) scale(.76 1.31)"/>
+  <use href="#zebra" transform="translate(852 491) rotate(90) scale(.66 1.38)"/>
+  <text class="road-name" x="830" y="418" transform="rotate(90 830 418)">东侧大道</text>
 
-  <!-- The park path skirts the pond and opens to the east crossing. -->
-  <path d="M352 209c1-35 41-34 55-66 13-32-13-72-53-72-31 0-50 25-45 52 4 20 23 25 43 34m-3 42h69" stroke="#f4ebd3" stroke-width="10" stroke-linecap="round"/>
-  <path d="M321 123c7-13 21-17 33-14 11 3 17 13 31 15 7 1 10 5 8 13-4 12-17 20-34 21-16 1-25-2-34-9s-10-16-4-26z" fill="#a5c4bd" stroke="#86aaa0" stroke-width="1.3"/>
-  <path d="M330 129c13-12 24-7 36-1m-24 12c17 6 29 5 41-1" stroke="#d6e3d1" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M372 155v13h-22v-11" fill="#bd9d76" stroke="#987d59" stroke-width="1"/>
-  <path d="M354 157v10m4-10v10m4-10v10m4-10v10" stroke="#ddbf91" stroke-width=".8"/>
-  <use href="#tree" x="312" y="58"/>
-  <use href="#tree" x="333" y="53"/>
-  <use href="#tree" x="394" y="57"/>
-  <use href="#tree" x="411" y="83"/>
-  <use href="#tree" x="304" y="174"/>
-  <use href="#tree" x="320" y="190"/>
-  <use href="#tree" x="404" y="172"/>
-  <use href="#shrub" x="311" y="151"/>
-  <use href="#shrub" x="402" y="102"/>
-  <use href="#bench" x="377" y="190"/>
+  <!-- Plots follow the reference plan, with building footprints drawn above. -->
+  <rect class="parcel old-block" x="37" y="37" width="118" height="180" rx="8"/>
+  <rect class="parcel old-block" x="163" y="37" width="112" height="180" rx="8"/>
+  <rect class="parcel green" x="289" y="37" width="130" height="180" rx="8"/>
+  <rect class="parcel old-block" x="502" y="37" width="98" height="104" rx="8"/>
+  <rect class="parcel old-block" x="502" y="147" width="98" height="70" rx="8"/>
+  <rect class="parcel retail" x="637" y="37" width="160" height="88" rx="8"/>
+  <rect class="parcel retail" x="637" y="133" width="160" height="84" rx="8"/>
+  <rect class="parcel leisure" x="869" y="37" width="168" height="180" rx="8"/>
+  <rect class="parcel leisure" x="1051" y="37" width="176" height="88" rx="8"/>
+  <rect class="parcel tech" x="1051" y="133" width="84" height="84" rx="8"/>
+  <rect class="parcel tech" x="1143" y="133" width="84" height="84" rx="8"/>
+  <rect class="parcel service" x="1241" y="37" width="122" height="180" rx="8"/>
+  <rect class="parcel old-block" x="37" y="347" width="292" height="128" rx="8"/>
+  <rect class="parcel green" x="343" y="347" width="256" height="128" rx="8"/>
+  <rect class="parcel service" x="637" y="347" width="98" height="128" rx="8"/>
+  <rect class="parcel green" x="741" y="347" width="56" height="128" rx="8" stroke-dasharray="4 3"/>
+  <rect class="parcel retail" x="869" y="347" width="168" height="128" rx="8"/>
+  <rect class="parcel service" x="1051" y="347" width="144" height="128" rx="8"/>
+  <rect class="parcel retail" x="1209" y="347" width="154" height="128" rx="8"/>
 
-  <!-- Market and bakery share the east-side frontage. -->
-  <rect x="528" y="49" width="62" height="91" rx="5" fill="#6b7668" opacity=".18"/>
-  <rect x="526" y="45" width="62" height="90" rx="5" fill="#d9ddbe" stroke="#8c9c80"/>
-  <path d="M523 105V47h67v61l-8 6h-51z" fill="#8aa28b" stroke="#6e8975" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M526 49h61v57h-61z" fill="url(#seams)"/>
-  <path d="M548 62h22m-22 5h22m-22 5h22" stroke="#c1cfad" stroke-width="1.35" stroke-linecap="round" opacity=".7"/>
-  <use href="#door" transform="translate(526 112) rotate(90)"/>
-  <use href="#shrub" x="594" y="119"/>
-  <use href="#tree" x="516" y="141"/>
-  <path d="M507 148h94" stroke="#cfc09f" stroke-width="1.2"/>
+  <!-- Existing café, furniture workshop and park. -->
+  <path d="M46 181h100v29H46zm125 0h95v29h-95z" fill="#dfd3bc"/>
+  <path d="M46 181h100v29H46zm125 0h95v29h-95z" fill="url(#pavers)"/>
+  <use href="#porch-shop" transform="translate(52 67) scale(1.10 1.46)" style="--roof:#ac7e63;--wall:#ecd1aa;--edge:#8c6956;--awning:#a2a383"/>
+  <use href="#porch-shop" transform="translate(174 62) scale(1.13 1.49)" style="--roof:#859980;--wall:#e0d2b1;--edge:#687f6a;--awning:#c2ac85"/>
+  <g fill="#eee5ce" stroke="#a99170">
+    <circle cx="56" cy="198" r="5"/><circle cx="77" cy="198" r="5"/><circle cx="128" cy="198" r="5"/>
+  </g>
+  <use href="#bench" x="213" y="199"/><use href="#lamp" x="140" y="183"/>
+  <use href="#tree" x="53" y="52"/><use href="#tree" x="140" y="55"/>
+  <use href="#tree" x="262" y="196"/><use href="#planter" x="181" y="188"/>
+  <use href="#shrub" x="251" y="48"/>
+  <g transform="translate(0 0)">
+    <path d="M352 200c1-26 41-25 55-57 13-32-13-72-53-72-31 0-50 25-45 52 4 20 23 25 43 34M349 199h69m-44-126V45m20 154v20" stroke="#f4ebd3" stroke-width="10" stroke-linecap="round"/>
+    <path d="M321 123c7-13 21-17 33-14 11 3 17 13 31 15 7 1 10 5 8 13-4 12-17 20-34 21-16 1-25-2-34-9s-10-16-4-26z" fill="#a5c4bd" stroke="#86aaa0" stroke-width="1.3"/>
+    <path d="M330 129c13-12 24-7 36-1m-24 12c17 6 29 5 41-1" stroke="#d6e3d1" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M372 155v13h-22v-11" fill="#bd9d76" stroke="#987d59" stroke-width="1"/>
+    <path d="M354 157v10m4-10v10m4-10v10m4-10v10" stroke="#ddbf91" stroke-width=".8"/>
+    <use href="#tree" x="312" y="58"/>
+    <use href="#tree" x="333" y="53"/>
+    <use href="#tree" x="394" y="57"/>
+    <use href="#tree" x="411" y="83"/>
+    <use href="#tree" x="304" y="174"/>
+    <use href="#tree" x="320" y="190"/>
+    <use href="#tree" x="404" y="172"/>
+    <use href="#shrub" x="311" y="151"/>
+    <use href="#shrub" x="402" y="102"/>
+    <use href="#bench" x="377" y="190"/>
+  </g>
 
-  <rect x="530" y="157" width="61" height="80" rx="5" fill="#9a7758" opacity=".18"/>
-  <rect x="527" y="153" width="61" height="78" rx="5" fill="#ebc7a0" stroke="#ab886e"/>
-  <path d="M524 193v-42h66v44l-6 4h-54z" fill="#bd8567" stroke="#9e7058" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M527 153h60v41h-60z" fill="url(#seams)"/>
-  <path d="M527 200h15m24 0h16" stroke="#c38e70" stroke-width="2" stroke-linecap="round"/>
-  <use href="#door" transform="translate(527 214) rotate(90)"/>
-  <use href="#shrub" x="595" y="207"/>
-  <use href="#shrub" x="564" y="235"/>
+  <path d="M94 173v12m0 25v20m124-63v21m0 22v19m176-14v15m25-64h12m64 0h12" stroke="#f1e8d3" stroke-width="7" stroke-linecap="round"/>
+  <path d="M372 200h34q13 0 13-13v-23" stroke="#f4ebd3" stroke-width="8" stroke-linecap="round"/>
+  <use href="#porch-shop" transform="translate(515 46) scale(.90 1.10)" style="--roof:#8aa28b;--wall:#d6dbba;--edge:#6e8975;--awning:#abb593"/>
+  <path d="M537 64h26m-26 6h26m-26 6h26" stroke="#c9d6b4" stroke-width="1.4" stroke-linecap="round"/>
+  <use href="#porch-shop" transform="translate(515 149) scale(.90 .82)" style="--roof:#bd8567;--wall:#ecc8a0;--edge:#9e7058;--awning:#dfb28c"/>
+  <use href="#shrub" x="588" y="125"/><use href="#planter" x="591" y="199"/>
 
-  <!-- House and garden south of the main crossing. -->
-  <path d="M106 350v22h29m-80 69h78m152-63h21v55h-25" stroke="#f2ead3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="136" y="363" width="136" height="78" rx="7" fill="#6e735f" opacity=".22"/>
-  <path d="M133 371q0-10 10-10h94v18h34v55H133z" fill="#d8c8a6" stroke="#9f9880"/>
-  <path d="M130 367l9-8h92l13 12h30v32l-9 7H130z" fill="#a5a795" stroke="#828874" stroke-width="1.25" stroke-linejoin="round"/>
-  <path d="M133 369h101v35H133zm107 4h31v29h-31z" fill="url(#seams)"/>
-  <path d="M144 359v26m90-26 3 25m-102 1h135" stroke="#c0bfac" stroke-width="1.05" stroke-linecap="round"/>
-  <use href="#door" transform="translate(133 378) rotate(90)"/>
-  <rect x="227" y="416" width="34" height="11" rx="2" fill="#d8cbbb" stroke="#aaa18d"/>
-  <path d="M231 419h26m-26 4h26" stroke="#f1e5d0" stroke-width=".9"/>
-  <use href="#tree" x="63" y="370"/>
-  <use href="#tree" x="86" y="397"/>
-  <use href="#tree" x="59" y="420"/>
-  <use href="#shrub" x="92" y="445"/>
-  <use href="#shrub" x="287" y="366"/>
-  <use href="#tree" x="305" y="447"/>
-  <use href="#shrub" x="276" y="450"/>
+  <!-- Quiet bookshop and restaurant at the cinema crossing. -->
+  <path d="M645 100h142v17H645zm0 92h143v18H645z" fill="url(#pavers)"/>
+  <use href="#porch-shop" transform="translate(659 47) scale(1.37 .86)" style="--roof:#8d9b82;--wall:#e5d5b7;--edge:#6f816c;--awning:#bead89"/>
+  <use href="#porch-shop" transform="translate(663 137) scale(1.33 .89)" style="--roof:#b98567;--wall:#f0d6b3;--edge:#986a55;--awning:#d4ad85"/>
+  <path d="M690 63h20v13h-20zm35 0h20v13h-20z" fill="#b6bd9e" stroke="#748369" stroke-width=".8"/>
+  <path d="M700 63v13m35-13v13" stroke="#d9dcc2"/>
+  <use href="#tree" x="782" y="56"/><use href="#tree" x="649" y="152"/>
+  <use href="#planter" x="778" y="188"/><use href="#bench" x="781" y="106"/>
+  <path d="M797 179h6m54 0h14" stroke="#f3ebd8" stroke-width="8" stroke-linecap="round"/>
 
-  <path d="M350 380c44-17 77-11 119 11s68 18 112 5" stroke="#f1e8d1" stroke-width="13" stroke-linecap="round"/>
-  <path d="M351 445c25-32 57-37 95-25s76 34 130 16" stroke="#d0d4b4" stroke-width="1.25" stroke-dasharray="3 6" stroke-linecap="round"/>
-  <use href="#tree" x="382" y="401"/>
-  <use href="#tree" x="403" y="362"/>
-  <use href="#tree" x="430" y="446"/>
-  <use href="#tree" x="473" y="360"/>
-  <use href="#tree" x="521" y="426"/>
-  <use href="#tree" x="552" y="367"/>
-  <use href="#tree" x="579" y="421"/>
-  <use href="#shrub" x="367" y="440"/>
-  <use href="#shrub" x="465" y="454"/>
-  <use href="#shrub" x="560" y="449"/>
-  <use href="#bench" x="491" y="401"/>
+  <!-- Larger cinema and smaller game and electronics shops. -->
+  <rect x="878" y="163" width="150" height="46" rx="6" fill="#e9ddc9"/>
+  <rect x="878" y="163" width="150" height="46" rx="6" fill="url(#pavers)"/>
+  <rect x="887" y="58" width="137" height="112" rx="6" fill="#746967" opacity=".17"/>
+  <rect x="884" y="52" width="136" height="112" rx="6" fill="#e8cdbb" stroke="#a57879" stroke-width="1.15"/>
+  <path d="M883 133V51h138v82l-9 9H892z" fill="#a98b99" stroke="#8c6d81" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M887 54h130v78H887z" fill="url(#seams)"/>
+  <rect x="902" y="63" width="100" height="52" rx="5" fill="#b99baa" stroke="#96778c"/>
+  <path d="M909 75h86m-86 30h86" stroke="#d9bec9" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M893 143h118v8H893z" fill="#b9807f" stroke="#9c686b"/>
+  <path d="M897 148h110" stroke="#f2d3ab" stroke-dasharray="1 5" stroke-width="2" stroke-linecap="round"/>
+  <rect x="933" y="154" width="38" height="11" rx="2" fill="#9b9a90" stroke="#837d72"/>
+  <path d="M952 154v11m-12-9v6m23-6v6" stroke="#d5c8b6" stroke-width=".8"/>
+  <use href="#bench" x="893" y="191"/><use href="#bench" x="1013" y="191"/>
+  <use href="#planter" x="884" y="202"/><use href="#planter" x="1021" y="202"/>
+  <use href="#lamp" x="1002" y="177"/><use href="#lamp" x="899" y="177"/>
+
+  <use href="#porch-shop" transform="translate(1068 46) scale(1.78 .90)" style="--roof:#a491a3;--wall:#ead6cb;--edge:#837587;--awning:#b89aa5"/>
+  <path d="M1117 73q-4-8 2-10h36q5 1 5 9l-6 5-8-5h-16l-7 5z" fill="none" stroke="#e8d7d8" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M1124 67v5m-2-2h5m22-2h1m3 2h1" stroke="#e8d7d8" stroke-linecap="round"/>
+  <use href="#porch-shop" transform="translate(1058 142) scale(.88 .84)" style="--roof:#91a0b4;--wall:#e2d9d5;--edge:#72829b;--awning:#bbacc5"/>
+  <use href="#porch-shop" transform="translate(1150 142) scale(.88 .84)" style="--roof:#819ba6;--wall:#dce1d2;--edge:#66828c;--awning:#a9bdbb"/>
+  <path d="M1176 154h18v11h-18zm5 14h8m-4-3v3" stroke="#e0e8dc" stroke-width="1.1" stroke-linecap="round"/>
+
+  <use href="#porch-shop" transform="translate(1253 61) scale(1.22 1.48)" style="--roof:#8e9f8a;--wall:#e2dbbf;--edge:#758974;--awning:#b5bc9e"/>
+  <path d="M1278 93h47m-42-6v12m5-16v20m28-20v20m5-16v12" stroke="#e4e2c4" stroke-width="1.8" stroke-linecap="round"/>
+  <use href="#tree" x="1256" y="51"/><use href="#tree" x="1348" y="187"/>
+  <use href="#bench" x="1275" y="191"/><use href="#lamp" x="1341" y="204"/>
+  <path d="M1301 168v37q0 6 6 6h28m-34-2v18" stroke="#f2e9d4" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Residential plot and shaded footpath, both opening toward the river. -->
+  <path d="M95 336v47h26m-73 55h74m138-62h29v65h-24" stroke="#f1e8d3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(-14 5)">
+    <rect x="136" y="363" width="136" height="78" rx="7" fill="#6e735f" opacity=".22"/>
+    <path d="M133 371q0-10 10-10h94v18h34v55H133z" fill="#d8c8a6" stroke="#9f9880"/>
+    <path d="M130 367l9-8h92l13 12h30v32l-9 7H130z" fill="#a5a795" stroke="#828874" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="M133 369h101v35H133zm107 4h31v29h-31z" fill="url(#seams)"/>
+    <path d="M144 359v26m90-26 3 25m-102 1h135" stroke="#c0bfac" stroke-width="1.05" stroke-linecap="round"/>
+    <use href="#door" transform="translate(133 378) rotate(90)"/>
+    <rect x="227" y="416" width="34" height="11" rx="2" fill="#d8cbbb" stroke="#aaa18d"/>
+    <path d="M231 419h26m-26 4h26" stroke="#f1e5d0" stroke-width=".9"/>
+    <use href="#tree" x="63" y="370"/>
+    <use href="#tree" x="86" y="397"/>
+    <use href="#tree" x="59" y="420"/>
+    <use href="#shrub" x="92" y="445"/>
+    <use href="#shrub" x="287" y="366"/>
+    <use href="#tree" x="305" y="447"/>
+    <use href="#shrub" x="276" y="450"/>
+  </g>
+
+  <path d="M351 385c38-14 73-18 111 4 42 24 84 18 128-6m-120 9q11 16 6 38t-6 85" stroke="#cfc3a8" stroke-width="14" stroke-linecap="round"/>
+  <path d="M351 385c38-14 73-18 111 4 42 24 84 18 128-6m-120 9q11 16 6 38t-6 85" stroke="#f3ead4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M356 452q40-33 90-12c52 21 92 22 137-11" stroke="#bbc6a1" stroke-width="1.3" stroke-dasharray="4 5"/>
+  <use href="#tree" x="361" y="365"/><use href="#tree" x="404" y="400"/><use href="#tree" x="445" y="366"/>
+  <use href="#tree" x="503" y="375"/><use href="#tree" x="548" y="420"/><use href="#tree" x="582" y="365"/>
+  <use href="#tree" x="367" y="421"/><use href="#tree" x="450" y="462"/><use href="#tree" x="526" y="454"/>
+  <use href="#shrub" x="386" y="459"/><use href="#shrub" x="580" y="450"/>
+  <use href="#bench" x="535" y="411"/>
+
+  <!-- Pet shop and small adjoining adoption yard. -->
+  <path d="M649 430h78v32h-78z" fill="url(#pavers)"/>
+  <use href="#porch-shop" transform="translate(647 358) scale(.98 1.1)" style="--roof:#ad8b79;--wall:#ead9be;--edge:#937164;--awning:#a4ae92"/>
+  <use href="#paw" x="687" y="385"/>
+  <path d="M686 441v11h60m24 6v19q0 12-11 19" stroke="#f3ebd8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M747 359h45v104h-45v-16m0-13v-75" stroke="#b0a581" stroke-width="1.15" stroke-dasharray="3 2"/>
+  <use href="#tree" x="779" y="371"/><use href="#shrub" x="755" y="460"/>
+  <use href="#bench" x="778" y="444"/>
+  <path d="M765 378l7 6h-14z" fill="#b89172" stroke="#9d7b5f" stroke-width=".8"/>
+
+  <!-- Neighborhood services face the bus plaza. -->
+  <path d="M871 352h490v17H871zm8 93h473v20H879z" fill="url(#pavers)"/>
+  <use href="#porch-shop" transform="translate(893 371) scale(1.48 1.18)" style="--roof:#849c89;--wall:#eddbb8;--edge:#6b8776;--awning:#c5ab86"/>
+  <path d="M920 393h65m-65 5h65" stroke="#cbd5b5" stroke-width="1.45" stroke-linecap="round"/>
+  <use href="#porch-shop" transform="translate(1068 371) scale(1.38 1.18)" style="--roof:#9ba995;--wall:#e6e1ce;--edge:#7b8e7a;--awning:#bfccb5"/>
+  <path d="M1123 387v19m-9-9h18" stroke="#f6f0dd" stroke-width="2.4" stroke-linecap="round"/>
+  <use href="#porch-shop" transform="translate(1232 371) scale(1.35 1.18)" style="--roof:#b7897f;--wall:#eed4b8;--edge:#987169;--awning:#d5a48e"/>
+  <path d="M1286 456v24q0 14 13 18l14 7" stroke="#f3ebd8" stroke-width="8" stroke-linecap="round"/>
+  <use href="#planter" x="1222" y="452"/><use href="#planter" x="1346" y="447"/>
+  <use href="#planter" x="1345" y="427"/><use href="#tree" x="1351" y="370"/>
+  <use href="#tree" x="1180" y="447"/><use href="#lamp" x="1059" y="456"/>
+  <use href="#tree" x="880" y="455"/><use href="#tree" x="1026" y="452"/>
+
+  <rect x="920" y="329" width="83" height="13" rx="4" fill="#729283" stroke="#5e7b70"/>
+  <path d="M927 333h66m-64 4h62" stroke="#b5cbb6" stroke-width="1.15" stroke-linecap="round"/>
+  <circle cx="1007" cy="334" r="4.4" fill="#9aaf93" stroke="#738a75"/>
+  <path d="M905 315h93m-88-8h15m53 0h15" stroke="#ead8a5" stroke-width="1.3" stroke-linecap="round"/>
+
+  <text class="district" x="878" y="29">潮玩娱乐街</text>
+  <text class="district" x="1050" y="494">东街口生活带</text>
+  <text class="district" x="36" y="486" style="font-size:12px">原有街区</text>
+  <text class="minor" x="769" y="410"><tspan x="769">领养</tspan><tspan x="769" dy="15">小院</tspan></text>
+
+  <!-- The east avenue crosses the river and meets the amusement entrance. -->
+  <path d="M795 508h70v328h-70z" fill="#e5d9c5"/>
+  <path d="M795 508h70v328h-70z" fill="url(#pavers)"/>
+  <path d="M804 507h52v330h-52z" fill="#858f87"/>
+  <path d="M804 507v330m52-330v330" stroke="#748076" stroke-width="1.15"/>
+  <path d="M812 507v17m36-17v17m-36 84v219m36-219v219" stroke="#aeb5a8" stroke-width="1"/>
+  <rect x="796" y="529" width="72" height="77" rx="4" fill="#68827a" opacity=".22"/>
+  <rect x="798" y="525" width="64" height="79" rx="3" fill="#c6b79a" stroke="#9d9078" stroke-width="1.25"/>
+  <rect x="805" y="526" width="50" height="77" fill="#899089"/>
+  <path d="M801 529v70m58-70v70m-58-70h58m-58 70h58" stroke="#e2d3b7" stroke-width="1.35" stroke-linecap="round"/>
+  <path d="M803 545h3m-3 17h3m-3 17h3m-3 17h3m48-51h4m-4 17h4m-4 17h4m-4 17h4" stroke="#766c56" stroke-width="1.2"/>
+  <path d="M830 517v191m0 33v87" stroke="#e3e1c8" stroke-width="1.4" stroke-dasharray="9 8" stroke-linecap="round"/>
+  <use href="#zebra" transform="translate(852 712) rotate(90) scale(.63 1.38)"/>
+  <path d="M788 723h14m56 0h16" stroke="#f4e6d2" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Place names are shared with the small-town preview. -->
+
+  <g aria-label="用地颜色">
+    <rect class="parcel old-block" x="37" y="840" width="16" height="12" rx="3"/>
+    <text class="minor" x="80" y="850">原有街区</text>
+    <rect class="parcel retail" x="133" y="840" width="16" height="12" rx="3"/>
+    <text class="minor" x="176" y="850">商店餐饮</text>
+    <rect class="parcel leisure" x="229" y="840" width="16" height="12" rx="3"/>
+    <text class="minor" x="272" y="850">娱乐</text>
+    <rect class="parcel tech" x="325" y="840" width="16" height="12" rx="3"/>
+    <text class="minor" x="368" y="850">潮玩数码</text>
+    <rect class="parcel service" x="421" y="840" width="16" height="12" rx="3"/>
+    <text class="minor" x="464" y="850">生活服务</text>
+  </g>
 </svg>

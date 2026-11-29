@@ -27,11 +27,27 @@ export function findWalk(edges, start, finish) {
   return points.reverse();
 }
 
-// The street is the public junction; all other locations have one public door.
-export function nextStop(locations, current, destination) {
+export function nextStop(locations, current, destination, from = locations[current].visit) {
   if (current === destination) return { point: locations[current].visit };
-  if (current !== 'street_corner') return { point: 'exit_to_street', next: 'street_corner' };
-  return { point: locations[destination].streetDoor, next: destination };
+
+  const seen = new Set([current]);
+  const queue = [{ scene: current }];
+  for (let index = 0; index < queue.length; index++) {
+    const { scene, first } = queue[index];
+    for (const neighbor of Object.keys(locations[scene].doors)) {
+      if (seen.has(neighbor)) continue;
+      const next = first ?? neighbor;
+      if (neighbor === destination) {
+        const [door] = locations[current].doors[next]
+          .map(({ point }) => ({ point, distance: findWalk(locations[current].edges, from, point).length }))
+          .sort((a, b) => a.distance - b.distance);
+        return { point: door.point, next };
+      }
+      seen.add(neighbor);
+      queue.push({ scene: neighbor, first: next });
+    }
+  }
+  throw new Error(`No scene route from ${current} to ${destination}`);
 }
 
 export function getPortal(markers, point, expectedScene) {

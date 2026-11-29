@@ -80,8 +80,10 @@ test('at-home activities correspond to the chair, sofa and bed markers', () => {
 test('only explicit residents advance, and a new roster revision invalidates old actors', async (t) => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: new Date(2026, 10, 28, 12) });
   const sqlite = new DatabaseSync(':memory:');
+  const clockSqlite = new DatabaseSync(':memory:');
   const library = new Map([['legacy-visitor', '旧版角色'], ['lin', '树林'], ['bai', '小白']]);
   let migrated = false;
+  let clockMigrated = false;
   let dispose;
   let deleted;
   const commands = new Map();
@@ -91,6 +93,17 @@ test('only explicit residents advance, and a new roster revision invalidates old
     await apply({
       storage: {
         async openDatabase({ name, migrations }) {
+          if (name === 'town-clock') {
+            if (!clockMigrated) {
+              for (const { sql } of migrations) clockSqlite.exec(sql);
+              clockMigrated = true;
+            }
+            return {
+              async get(sql, args = []) {
+                return clockSqlite.prepare(sql).get(...args);
+              },
+            };
+          }
           assert.equal(name, 'town');
           if (!migrated) {
             sqlite.exec(migrations[0].sql);
@@ -153,6 +166,7 @@ test('only explicit residents advance, and a new roster revision invalidates old
   t.after(() => {
     dispose?.();
     sqlite.close();
+    clockSqlite.close();
   });
   await start();
 
