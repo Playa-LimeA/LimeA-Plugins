@@ -1,19 +1,20 @@
 {
   "id": "chat.town",
   "name": "陪伴小镇",
-  "version": "0.2.9",
-  "apiVersion": 13,
-  "hostVersion": ">=0.1.1 <1",
+  "version": "0.3.0",
+  "apiVersion": 16,
+  "hostVersion": ">=0.1.2 <1",
   "entry": "backend.mjs",
   "permissions": [
     "character:avatar",
     "character:town-state",
     "character:town-residents",
-    "character:town-resident-avatars"
+    "character:town-resident-avatars",
+    "character:town-events"
   ],
   "page": {
     "entry": "page.mjs",
-    "description": "住客从街角公寓的共用入口回到各自的家，会按小镇时间出门、到店或串门。店铺和场馆的固定镇民有各自的头像与岗位标记。",
+    "description": "住客从街角公寓出门、到店或串门。在咖啡厅、公园和面包店一起停留时，会留下小镇见闻，也能在聊天里聊起这些经历。",
     "author": "Playa",
     "illustration": "assets/banner.png"
   },
@@ -226,6 +227,8 @@
     "town-tools.mjs",
     "town-map.mjs",
     "town-status-card.mjs",
+    "town-events.mjs",
+    "town-event-log.mjs",
     "staff-portraits.mjs",
     "viewer.mjs",
     "visitor.mjs",

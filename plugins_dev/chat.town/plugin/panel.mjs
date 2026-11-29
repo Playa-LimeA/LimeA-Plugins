@@ -1,4 +1,5 @@
 import { locations } from './locations.mjs';
+import { makeTownEventLog } from './town-event-log.mjs';
 import { createTownMap } from './town-map.mjs';
 import { makeTownStatusCard, townArea } from './town-status-card.mjs';
 import { activityCatalog, isTownPoint, isTownState } from './town-state.mjs';
@@ -193,8 +194,9 @@ export function mount(container, context) {
   mapToggle.type = 'button';
   mapToggle.setAttribute('aria-expanded', 'false');
   mapToggle.setAttribute('aria-controls', 'companion-town-map');
+  const log = makeTownEventLog(context, language);
   const actions = element('div', 'town-header-actions');
-  actions.append(mapToggle, reset);
+  actions.append(mapToggle, log.toggle, reset);
   header.append(locationGroup, townTime, actions);
 
   const map = createTownMap(
@@ -214,17 +216,21 @@ export function mount(container, context) {
 
   const card = makeTownStatusCard(words);
   const { footer, retry, toggle, follow } = card;
-  root.append(viewport, header, map.element, footer);
+  root.append(viewport, header, map.element, footer, log.element);
   root.dataset.travelling = 'false';
   root.dataset.activity = 'idle';
   root.dataset.paused = 'false';
   container.replaceChildren(styles, root);
-  const footerSize = new ResizeObserver(() => {
+  const overlaySize = new ResizeObserver(() => {
+    if (header.offsetHeight) {
+      root.style.setProperty('--town-header-reserve', `${header.offsetHeight + 8}px`);
+    }
     if (footer.offsetHeight) {
       root.style.setProperty('--town-card-reserve', `${footer.offsetHeight + 24}px`);
     }
   });
-  footerSize.observe(footer);
+  overlaySize.observe(header);
+  overlaySize.observe(footer);
 
   let viewer;
   let shownScene;
@@ -385,6 +391,7 @@ export function mount(container, context) {
 
     const resident = town?.resident ?? null;
     latest = resident ?? undefined;
+    log.setActor(owner, resident?.residentGeneration);
     const scene = town?.scene ?? browse ?? shownScene ?? 'home';
     const occupants = town?.occupants.map((occupant) => {
       const { avatar, kind, jobName, activityName } = occupant;
@@ -506,6 +513,7 @@ export function mount(container, context) {
       browseScene = undefined;
       shownScene = undefined;
       latest = undefined;
+      log.setActor(next, undefined);
       map.update('home', undefined);
       viewer?.clear();
       delete root.dataset.scene;
@@ -522,6 +530,7 @@ export function mount(container, context) {
   const unsubscribeVisible = context.onVisibilityChange((next) => {
     if (next === visible) return;
     visible = next;
+    log.setVisible(next);
     if (visible) {
       showLoading();
       observe();
@@ -538,10 +547,11 @@ export function mount(container, context) {
     setMapOpen(false);
   });
   root.addEventListener('keydown', (event) => {
-    if (mapOpen && event.key === 'Escape') {
+    if (event.key === 'Escape' && (log.isOpen() || mapOpen)) {
       event.preventDefault();
       event.stopPropagation();
-      setMapOpen(false);
+      if (log.isOpen()) log.close();
+      else setMapOpen(false);
     }
   });
   retry.addEventListener('click', () => observe());
@@ -551,10 +561,11 @@ export function mount(container, context) {
 
   return () => {
     visible = false;
+    log.setVisible(false);
     stopObserving();
     unsubscribeVisible?.();
     unsubscribeCharacter?.();
-    footerSize.disconnect();
+    overlaySize.disconnect();
     viewer?.dispose();
     container.replaceChildren();
   };

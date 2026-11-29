@@ -58,7 +58,8 @@
 .town-location,
 .town-clock,
 .town-reset,
-.town-map-toggle {
+.town-map-toggle,
+.town-log-toggle {
   border: 1px solid var(--town-border);
   background: var(--town-overlay);
   box-shadow: 0 2px 8px #382b1b18;
@@ -133,6 +134,7 @@
 
 .town-reset,
 .town-map-toggle,
+.town-log-toggle,
 .town-retry,
 .town-follow,
 .town-toggle {
@@ -146,7 +148,10 @@
   grid-area: actions;
   justify-self: end;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 0;
   gap: 6px;
   pointer-events: auto;
 }
@@ -161,6 +166,7 @@
 
 .town-reset:hover:not(:disabled),
 .town-map-toggle:hover,
+.town-log-toggle:hover,
 .town-retry:hover:not(:disabled),
 .town-follow:hover,
 .town-toggle:hover:not(:disabled) {
@@ -173,7 +179,8 @@
   opacity: 0.66;
 }
 
-.town-map-toggle[aria-expanded='true'] {
+.town-map-toggle[aria-expanded='true'],
+.town-log-toggle[aria-expanded='true'] {
   border-color: var(--town-selected);
   background: var(--town-hover);
 }
@@ -190,7 +197,7 @@
   scrollbar-color: #ac9e87 #eee5d4;
 }
 
-@container (max-width: 20rem) {
+@container (max-width: 27rem) {
   .town-header {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -205,6 +212,179 @@
 
 .town-map[hidden] {
   display: none;
+}
+
+.town-log {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--town-inset) + var(--town-header-reserve, 54px));
+  inset-inline-end: var(--town-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  inline-size: min(340px, calc(100% - 2 * var(--town-inset)));
+  max-block-size: calc(100% - 2 * var(--town-inset) - var(--town-header-reserve, 54px));
+  padding: 11px 12px;
+  border: 1px solid var(--town-border);
+  border-radius: 12px;
+  background: var(--town-paper);
+  box-shadow: 0 6px 17px #32332624;
+}
+
+@container (max-width: 43rem) {
+  .town-log {
+    max-block-size: max(
+      56px,
+      calc(100% - var(--town-inset) - var(--town-header-reserve, 54px) - min(var(--town-card-reserve, 88px), 45%))
+    );
+  }
+}
+
+.town-log[hidden],
+.town-log-discuss[hidden],
+.town-log-portrait img[hidden],
+.town-log-notice:empty,
+.town-log-list:empty,
+.town-log-participants:empty {
+  display: none;
+}
+
+.town-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.town-log-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.town-log-close {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.town .town-log-close {
+  font-size: 18px;
+}
+
+.town-log-close:hover,
+.town-log-discuss:hover {
+  background: var(--town-hover);
+}
+
+.town-log-notice {
+  margin: 0;
+  color: #526157;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.town-log-list {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 4px 2px;
+  scrollbar-color: #a4ab9a var(--town-paper);
+  list-style: none;
+}
+
+.town-log-list:focus-visible {
+  outline: 2px solid var(--town-selected);
+  outline-offset: -2px;
+}
+
+.town-log-entry {
+  padding: 9px 0;
+  border-block-start: 1px solid var(--town-border);
+}
+
+.town-log-meta,
+.town-log-participants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+}
+
+.town-log-meta {
+  color: #526157;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.town-log-place {
+  color: var(--town-ink);
+  font-weight: 650;
+}
+
+.town-log-summary {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.town-log-participants {
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.town-log-participant {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-size: 11px;
+}
+
+.town-log-portrait {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--town-selected);
+  color: #fff9eb;
+}
+
+.town-log-portrait img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.town-log-name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.town-log-discuss {
+  min-block-size: 26px;
+  margin-block-start: 8px;
+  padding: 4px 7px;
+  border: 1px solid var(--town-border);
+  border-radius: 7px;
+  background: var(--town-paper);
 }
 
 .town-map-board {

@@ -8,6 +8,7 @@ import { changeTownClock, createTownClock, projectTownClock, realTownClock } fro
 import { townOpeningStatus } from './life-hours.mjs';
 import { seatAvailability } from './life-occupancy.mjs';
 import { onDutyStaff } from './life-staff.mjs';
+import { openTownEvents, townEventSampleMs } from './town-events.mjs';
 
 const migrations = [
   {
@@ -218,6 +219,9 @@ const nameCacheMs = 5000;
 export async function apply(context) {
   const db = await context.storage.openDatabase({ name: 'town', migrations });
   const clockDb = await context.storage.openDatabase({ name: 'town-clock', migrations: clockMigrations });
+  const events = await openTownEvents(context).catch((error) => {
+    console.warn('Companion Town events:', error);
+  });
   const savedClock = await clockDb.get(
     'SELECT mode, revision, wall_anchor AS wallAnchor, town_anchor AS townAnchor FROM town_clock WHERE singleton=1',
   );
@@ -230,6 +234,7 @@ export async function apply(context) {
   let timer;
   let scheduledFor;
   let ticking = false;
+  let nextEventSample = 0;
   let unsubscribe;
   let nameCache;
 
@@ -237,6 +242,7 @@ export async function apply(context) {
     disposed = true;
     clearTimeout(timer);
     unsubscribe?.();
+    events?.reset();
     roles.clear();
   });
 
@@ -349,6 +355,7 @@ export async function apply(context) {
     for (const id of removed) roles.delete(id);
     for (const [id, role] of incoming) roles.set(id, role);
     for (const [id, role] of reconciled) roles.set(id, role);
+    events?.reset();
     schedule();
     return roster();
   }
@@ -387,6 +394,7 @@ export async function apply(context) {
     if (disposed || ticking) return;
     let next = Infinity;
     for (const role of roles.values()) next = Math.min(next, due(role));
+    if (events && roles.size >= 2) next = Math.min(next, nextEventSample);
     if (scheduledFor === next) return;
     clearTimeout(timer);
     scheduledFor = next;
@@ -408,6 +416,12 @@ export async function apply(context) {
             role.retryAt = now + 1000;
             console.warn('Companion Town background:', error);
           }
+        }
+        if (!disposed && events && roles.size >= 2 && now >= nextEventSample) {
+          nextEventSample = now + townEventSampleMs;
+          await events.observe(roles, townClock, now, residentNames).catch((error) => {
+            console.warn('Companion Town events:', error);
+          });
         }
       }).catch((error) => {
         if (!disposed) console.warn('Companion Town background:', error);
@@ -566,6 +580,7 @@ export async function apply(context) {
         );
         if (disposed) throw new Error('town-closed');
         townClock = next;
+        events?.reset();
         schedule();
       }
       return projectTownClock(townClock, Date.now());
@@ -593,9 +608,27 @@ export async function apply(context) {
   });
   context.commands.register('read-town-state', (payload) => {
     const characterId = checkCharacter(payload);
-    return enqueue(() => {
+    return enqueue(async () => {
       const role = roles.get(characterId);
-      return role ? projectLegacyState(role) : null;
+      if (!role) return null;
+      const state = projectLegacyState(role);
+      const recent = await events?.recent(characterId, role.generation).catch(() => undefined);
+      return recent?.length ? { ...state, recentEvents: recent } : state;
+    });
+  });
+  context.commands.register('read-town-events', (payload) => {
+    if (payload !== undefined) throw new Error('invalid-town-events');
+    return enqueue(async () => {
+      if (!events) throw new Error('town-events-unavailable');
+      return { events: await events.list() };
+    });
+  });
+  context.commands.register('clear-town-events', (payload) => {
+    if (payload !== undefined) throw new Error('invalid-town-events');
+    return enqueue(async () => {
+      if (!events) throw new Error('town-events-unavailable');
+      await events.clear();
+      return { cleared: true };
     });
   });
   context.commands.register('read-town-chat-state', (payload) => {
@@ -633,6 +666,7 @@ export async function apply(context) {
       }));
       const { sql, params } = roleStatement(characterId, next);
       await db.run(sql, params);
+      if (next.snapshot.paused !== role.snapshot.paused) events?.reset();
       if (!disposed) roles.set(characterId, next);
       schedule();
       return projectView(next);
