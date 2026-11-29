@@ -2,7 +2,7 @@
   "author": "Playa",
   "category": "appearance",
   "tier": "official",
-  "description": "在聊天右栏看角色在 26 个场景里生活。住客从街角三层公寓进出，各有自己的家，也能拜访彼此。37 位固定镇民在 17 处轮班，有固定的二次元头像与岗位标记。便利店全天营业，餐馆午晚餐都有服务员和厨师。收起右栏后日程照常推进。需要 LimeA 0.1.1 或更新的 0.x 版本。",
+  "description": "在聊天右栏看住客走过小镇的 26 个场景。咖啡厅同桌、公园看水、面包店聊口味会写入小镇日志，也能在普通聊天里聊起。住客各有住宅，37 位固定镇民按班照看小镇。收起右栏后日程继续推进。需要 LimeA 0.1.2 或更新的 0.x 版本。",
   "icon": "assets/icon.png",
   "license": "MIT",
   "assetLicense": "plugins_dev/chat.town/ASSETS.md",
