@@ -2,7 +2,7 @@
   "author": "Playa",
   "category": "appearance",
   "tier": "official",
-  "description": "在聊天右栏逛小镇的 26 个场景，看看住客在做什么，也可以开启小镇背景音乐。咖啡厅同桌、公园看水、面包店聊口味会写入小镇日志。住客各有住宅，37 位固定镇民按班照看小镇。需要 LimeA 0.1.3 或更新的 0.x 版本。",
+  "description": "在聊天右栏逛小镇的 26 个场景，从右下角查看同场住客，按地点或名字找全镇住客。角色的当前位置和正在做的事随小镇日程更新，支持查看小镇日志和开启背景音乐。需要 LimeA 0.1.3 或更新的 0.x 版本。",
   "icon": "assets/icon.png",
   "license": "MIT",
   "assetLicense": "plugins_dev/chat.town/ASSETS.md",
