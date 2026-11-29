@@ -1,6 +1,7 @@
 import { locations } from './locations.mjs';
 import { makeTownEventLog } from './town-event-log.mjs';
 import { createTownMap } from './town-map.mjs';
+import { createTownMusic } from './town-music.mjs';
 import { makeTownStatusCard, townArea } from './town-status-card.mjs';
 import { activityCatalog, isTownPoint, isTownState } from './town-state.mjs';
 import { makeViewer } from './viewer.mjs';
@@ -91,6 +92,8 @@ const text = {
     },
     loading: '正在打开小镇',
     reset: '重置视角',
+    music: '音乐',
+    musicFailed: '音乐播放失败，点击重试',
     retry: '重试',
     pause: '暂停',
     resume: '继续',
@@ -141,6 +144,8 @@ const text = {
     },
     loading: 'Opening town',
     reset: 'Reset view',
+    music: 'Music',
+    musicFailed: 'Could not play music. Click to retry.',
     retry: 'Try again',
     pause: 'Pause',
     resume: 'Resume',
@@ -195,8 +200,16 @@ export function mount(container, context) {
   mapToggle.setAttribute('aria-expanded', 'false');
   mapToggle.setAttribute('aria-controls', 'companion-town-map');
   const log = makeTownEventLog(context, language);
+  const musicToggle = element('button', 'town-music-toggle', words.music);
+  musicToggle.type = 'button';
+  musicToggle.setAttribute('aria-pressed', 'false');
+  const music = createTownMusic(context.resourceBase, (enabled, failed) => {
+    musicToggle.setAttribute('aria-pressed', String(enabled));
+    musicToggle.title = failed ? words.musicFailed : '';
+  });
+  musicToggle.addEventListener('click', () => music.toggle());
   const actions = element('div', 'town-header-actions');
-  actions.append(mapToggle, log.toggle, reset);
+  actions.append(mapToggle, log.toggle, musicToggle, reset);
   header.append(locationGroup, townTime, actions);
 
   const map = createTownMap(
@@ -531,6 +544,7 @@ export function mount(container, context) {
     if (next === visible) return;
     visible = next;
     log.setVisible(next);
+    music.setVisible(next);
     if (visible) {
       showLoading();
       observe();
@@ -562,6 +576,7 @@ export function mount(container, context) {
   return () => {
     visible = false;
     log.setVisible(false);
+    music.dispose();
     stopObserving();
     unsubscribeVisible?.();
     unsubscribeCharacter?.();

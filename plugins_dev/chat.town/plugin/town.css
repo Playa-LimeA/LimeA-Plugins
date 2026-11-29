@@ -59,6 +59,7 @@
 .town-clock,
 .town-reset,
 .town-map-toggle,
+.town-music-toggle,
 .town-log-toggle {
   border: 1px solid var(--town-border);
   background: var(--town-overlay);
@@ -134,6 +135,7 @@
 
 .town-reset,
 .town-map-toggle,
+.town-music-toggle,
 .town-log-toggle,
 .town-retry,
 .town-follow,
@@ -166,6 +168,7 @@
 
 .town-reset:hover:not(:disabled),
 .town-map-toggle:hover,
+.town-music-toggle:hover,
 .town-log-toggle:hover,
 .town-retry:hover:not(:disabled),
 .town-follow:hover,
@@ -180,6 +183,7 @@
 }
 
 .town-map-toggle[aria-expanded='true'],
+.town-music-toggle[aria-pressed='true'],
 .town-log-toggle[aria-expanded='true'] {
   border-color: var(--town-selected);
   background: var(--town-hover);

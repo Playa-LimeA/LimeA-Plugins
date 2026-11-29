@@ -1,9 +1,9 @@
 {
   "id": "chat.town",
   "name": "陪伴小镇",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "apiVersion": 16,
-  "hostVersion": ">=0.1.2 <1",
+  "hostVersion": ">=0.1.3 <1",
   "entry": "backend.mjs",
   "permissions": [
     "character:avatar",
@@ -226,6 +226,7 @@
     "town-state.mjs",
     "town-tools.mjs",
     "town-map.mjs",
+    "town-music.mjs",
     "town-status-card.mjs",
     "town-events.mjs",
     "town-event-log.mjs",
@@ -234,6 +235,7 @@
     "visitor.mjs",
     "vendor/three-town.mjs",
     "assets/town-map.svg",
+    "assets/audio/quiet-village-4.ogg",
     "assets/staff-portraits/01.webp",
     "assets/staff-portraits/02.webp",
     "assets/staff-portraits/03.webp",
