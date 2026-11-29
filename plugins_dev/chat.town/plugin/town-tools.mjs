@@ -1,5 +1,5 @@
 import { locations } from './locations.mjs';
-import { activityCatalog } from './town-state.mjs';
+import { activityCatalog, legacyActivityCatalog, sceneVisitPoint } from './town-state.mjs';
 
 function inputKeys(input, keys) {
   return input && typeof input === 'object' && !Array.isArray(input) &&
@@ -23,15 +23,16 @@ export function registerTownTools(registry, town) {
       locations: Object.entries(locations)
         .filter(([id]) => input.scene === undefined || id === input.scene)
         .map(([id, location]) => ({ id, name: location.name })),
-      activities: Object.entries(activityCatalog)
+      activities: Object.entries(input.scene === undefined ? legacyActivityCatalog : activityCatalog)
         .filter(([, activity]) => input.scene === undefined || activity.scene === input.scene)
-        .map(([id, { name, scene }]) => ({ id, name, scene })),
+        .map(([id, { name, scene, area }]) => ({ id, name, scene, ...(area ? { area } : {}) })),
+      ...(input.scene === undefined ? { fullCatalog: 'Set scene to list all activities at a specific place.' } : {}),
     }));
   });
   registry.register('go_to', (input, context) => {
     if (!inputKeys(input, ['location']) ||
         typeof input.location !== 'string' || !Object.hasOwn(locations, input.location)) return invalid;
-    return town.action(context, { scene: input.location, point: locations[input.location].visit });
+    return town.action(context, { scene: input.location, point: sceneVisitPoint(input.location) });
   });
   registry.register('visit_resident', (input, context) => {
     if (!inputKeys(input, ['resident_id']) || typeof input.resident_id !== 'string' ||

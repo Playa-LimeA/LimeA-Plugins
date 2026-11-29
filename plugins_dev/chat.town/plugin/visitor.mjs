@@ -13,16 +13,22 @@ export function makeVisitor(viewport, fallbackName) {
 
   let displayName;
   let avatarSource;
+  let description;
 
-  function setCharacter({ name, avatar, selected }) {
+  function setCharacter({ name, avatar, selected, kind, caption }) {
     marker.classList.toggle('town-role-selected', selected);
+    marker.classList.toggle('town-role-staff', kind === 'staff');
     const nextName = name?.trim() || fallbackName;
     const nextAvatar = avatar || null;
+    const nextDescription = caption ? `${nextName} · ${caption}` : nextName;
+    if (description !== nextDescription) {
+      description = nextDescription;
+      marker.setAttribute('aria-label', description);
+      marker.title = description;
+    }
     if (displayName === nextName && avatarSource === nextAvatar) return;
     displayName = nextName;
     avatarSource = nextAvatar;
-    marker.setAttribute('aria-label', displayName);
-    marker.title = displayName;
     face.textContent = Array.from(displayName)[0];
     if (!avatarSource) return;
 

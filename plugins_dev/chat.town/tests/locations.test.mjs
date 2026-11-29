@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { guestAreas } from '../plugin/life-guest-data.mjs';
+import { approachPoint, pointFor, seatKey } from '../plugin/life-geometry.mjs';
+import { staffData } from '../plugin/life-staff-data.mjs';
 import { destinationOrder, locations } from '../plugin/locations.mjs';
+import { navigation } from '../plugin/navigation.mjs';
 import { findWalk, getPortal, nextStop } from '../plugin/routes.mjs';
 
 async function assetMarkers(id) {
@@ -25,7 +29,7 @@ test('each pair of locations connects through its entrance and an accessible vis
   for (const start of destinationOrder) {
     const visit = locations[start].visit;
     assert.ok(markers.get(start).has(visit));
-    for (const [from, to] of locations[start].edges) {
+    for (const [from, to] of locations[start].baseEdges) {
       assert.ok(markers.get(start).has(from), `missing route marker ${start}/${from}`);
       assert.ok(markers.get(start).has(to), `missing route marker ${start}/${to}`);
     }
@@ -43,6 +47,50 @@ test('each pair of locations connects through its entrance and an accessible vis
         current = next;
       }
       findWalk(locations[destination].edges, position, locations[destination].visit);
+    }
+  }
+});
+
+test('published guest positions are reachable and keep real seat approaches', () => {
+  assert.deepEqual(Object.keys(guestAreas), destinationOrder);
+  for (const scene of destinationOrder) {
+    const { edges, visit, baseEdges } = locations[scene];
+    assert.deepEqual(edges.slice(0, baseEdges.length), baseEdges);
+    for (const { id, kind } of guestAreas[scene]) {
+      const route = findWalk(edges, visit, id);
+      assert.ok(route.every((point) => pointFor(scene, point)), `${scene}/${id} has a missing marker`);
+      const point = pointFor(scene, id);
+      assert.ok(point?.position.every(Number.isFinite), `${scene}/${id} has an invalid position`);
+      assert.ok(point.facing >= 0 && point.facing < 360, `${scene}/${id} has an invalid bearing`);
+      assert.ok(seatKey(scene, id), `${scene}/${id} has no occupancy key`);
+      if (kind !== 'seat') continue;
+      const approach = approachPoint(scene, id);
+      assert.equal(route.at(-2) ?? visit, approach, `${scene}/${id} has no separate approach`);
+      assert.notDeepEqual(pointFor(scene, approach).position, point.position);
+    }
+  }
+  assert.equal(seatKey('home', 'home_sofa_tv'), seatKey('home', 'home_sofa'));
+  assert.equal(seatKey('cafe', 'cafe_counter_order'), seatKey('cafe', 'order_at_counter'));
+  assert.notEqual(seatKey('home', 'home_sofa_center'), seatKey('home', 'home_sofa_far'));
+  assert.equal(seatKey('street_corner', 'crosswalk_road_north'), undefined);
+  assert.deepEqual(pointFor('home', 'home_sofa').position, navigation.home.home_sofa.position);
+});
+
+test('service approaches add public branches without introducing passages through staff areas', () => {
+  for (const scene of destinationOrder) {
+    const { baseEdges, edges, visit } = locations[scene];
+    const linked = new Set([visit, ...baseEdges.flat()]);
+    for (const [from, to] of edges.slice(baseEdges.length)) {
+      assert.ok(linked.has(from), `${scene}/${from} must attach to the public graph`);
+      assert.ok(!linked.has(to), `${scene}/${to} must not shorten an existing public route`);
+      linked.add(to);
+    }
+    for (const [id, point] of Object.entries(staffData[scene]?.points ?? {})) {
+      if (point.use === 'staff') {
+        assert.ok(!linked.has(id), `${scene}/${id} is a staff-only stop`);
+      } else if (point.use !== 'turn') {
+        assert.ok(linked.has(id), `${scene}/${id} is not reachable by a visitor`);
+      }
     }
   }
 });

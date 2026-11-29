@@ -57,7 +57,40 @@ function roll(preference, at, sequence, purpose) {
   return hash(`${preference.seed}:${calendarDay(at)}:${sequence}:${purpose}`) / 2 ** 32;
 }
 
-export function chooseRoutineActivity({ preference, at, scene, recent, sequence, breakfastDay }) {
+const dailyByPeriod = new Map();
+for (const [id, { scene, periods = [] }] of Object.entries(activityCatalog)) {
+  for (const period of periods) {
+    const byScene = dailyByPeriod.get(period) ?? new Map();
+    const options = byScene.get(scene) ?? [];
+    options.push(id);
+    byScene.set(scene, options);
+    dailyByPeriod.set(period, byScene);
+  }
+}
+
+function sampleDailyActivities({ preference, at, sequence, period, eligible, outside }) {
+  const groups = [...(dailyByPeriod.get(period) ?? [])]
+    .filter(([scene]) => (scene !== 'home') === outside)
+    .map(([scene, activities]) => ({
+      scene, activities, order: roll(preference, at, sequence, `daily pool:${scene}`),
+    }))
+    .sort((a, b) => a.order - b.order);
+  const selected = [];
+  const limit = outside ? 4 : 1;
+  for (const { scene, activities } of groups) {
+    const start = Math.floor(roll(preference, at, sequence, `daily activity:${scene}`) * activities.length);
+    for (let offset = 0; offset < activities.length; offset++) {
+      const id = activities[(start + offset) % activities.length];
+      if (!eligible(id)) continue;
+      selected.push(id);
+      break;
+    }
+    if (selected.length === limit) break;
+  }
+  return selected;
+}
+
+export function chooseRoutineActivity({ preference, at, scene, recent, sequence, breakfastDay, eligible }) {
   const period = homeSchedule(at, preference);
   if (period.sleeping) return 'sleeping';
   const hour = new Date(at).getHours();
@@ -87,7 +120,16 @@ export function chooseRoutineActivity({ preference, at, scene, recent, sequence,
   if (morning && scene === 'bakery' && !hadBreakfast) return 'having_breakfast';
   const chooseOutdoors = canGoOut && !homeAfternoon &&
     roll(preference, at, sequence, 'outside') < preference.outing * (atHome ? 1 : 0.45);
-  const candidates = (chooseOutdoors ? outdoors : indoors).filter((activity) => Object.hasOwn(activityCatalog, activity));
+  const valid = (activity) => Object.hasOwn(activityCatalog, activity) && (!eligible || eligible(activity));
+  let candidates = (chooseOutdoors ? outdoors : indoors).filter(valid);
+  if (eligible) {
+    const daily = sampleDailyActivities({
+      preference, at, sequence, eligible, outside: chooseOutdoors,
+      period: morning ? 'morning' : evening ? 'evening' : 'afternoon',
+    });
+    candidates = [...new Set([...candidates, ...daily])];
+    if (!candidates.length && chooseOutdoors) candidates = indoors.filter(valid);
+  }
   const weights = candidates.map((activity) => {
     const favor = 1 + (hash(`${preference.seed}:${activity}`) % 8) / 4;
     const publicStop = activity === 'watching_water' ? 1.35 : 1;

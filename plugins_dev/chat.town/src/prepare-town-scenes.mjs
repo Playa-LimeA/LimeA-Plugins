@@ -19,8 +19,8 @@ const originals = {
 };
 
 function bakeMarkers(original, scene) {
-  const { asset, edges, markers, doors, visit } = locations[scene];
-  const required = new Set([visit, ...edges.flat()]);
+  const { asset, baseEdges, markers, doors, visit } = locations[scene];
+  const required = new Set([visit, ...baseEdges.flat()]);
   const points = markerNavigation(original, scene);
   const overridden = new Map(Object.entries(markers ?? {}));
   modelNodes(original, (node, transform) => {

@@ -1,6 +1,7 @@
 import {
   expandedConnections, expandedLocations, legacyStreetEdges, legacyStreetMarkers,
 } from './expanded-locations.mjs';
+import { guestEdges } from './life-geometry.mjs';
 
 // Each chain follows a clear walking lane between markers in the exported models.
 const lanes = (...paths) =>
@@ -133,6 +134,10 @@ export const locations = Object.fromEntries(
 );
 locations.street_corner.edges = [...original.street_corner.edges, ...legacyStreetEdges];
 locations.street_corner.markers = legacyStreetMarkers;
+for (const [scene, location] of Object.entries(locations)) {
+  location.baseEdges = location.edges;
+  location.edges = [...location.baseEdges, ...guestEdges(scene, location.baseEdges)];
+}
 
 for (const [first, second] of [...oldDoors, ...expandedConnections]) {
   for (const [[scene, point], [next, , arrival]] of [[first, second], [second, first]]) {

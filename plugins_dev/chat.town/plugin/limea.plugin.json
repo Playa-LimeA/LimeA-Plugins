@@ -1,7 +1,7 @@
 {
   "id": "chat.town",
   "name": "陪伴小镇",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "apiVersion": 13,
   "hostVersion": ">=0.1.1 <1",
   "entry": "backend.mjs",
@@ -13,7 +13,7 @@
   ],
   "page": {
     "entry": "page.mjs",
-    "description": "住客各有自己的家，可以沿街出门，在店铺、公园、影院、游乐园和滨河步道生活，也能去其他住客家做客。",
+    "description": "住客各有自己的家，会按小镇时间安排活动、到店或串门。同场住客分用站位，店铺和场馆有固定镇民轮班。",
     "author": "Playa",
     "illustration": "assets/banner.png"
   },
@@ -55,7 +55,7 @@
     {
       "id": "list_activities",
       "name": "查看小镇地点和活动",
-      "description": "List the accessible town locations and supported activities. Optionally filter by scene. Use these IDs to arrange a visit or an activity.",
+      "description": "List town locations and common activities. Pass a scene ID for the full local activity list. Use the returned IDs to arrange a visit or activity.",
       "access": "read",
       "modes": [
         "chat"
@@ -212,6 +212,13 @@
     "routes.mjs",
     "routine.mjs",
     "journey.mjs",
+    "life-activities.mjs",
+    "life-geometry.mjs",
+    "life-guest-data.mjs",
+    "life-hours.mjs",
+    "life-occupancy.mjs",
+    "life-staff.mjs",
+    "life-staff-data.mjs",
     "town-clock.mjs",
     "town-lighting.mjs",
     "navigation.mjs",

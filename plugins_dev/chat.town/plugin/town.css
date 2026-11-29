@@ -64,9 +64,17 @@
   box-shadow: 0 2px 8px #382b1b18;
 }
 
-.town-location {
+.town-location-group {
   grid-area: location;
   justify-self: start;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  max-inline-size: 100%;
+}
+
+.town-location {
   box-sizing: border-box;
   max-inline-size: 100%;
   min-width: 0;
@@ -79,6 +87,19 @@
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.town-opening {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: 4px 7px;
+  border: 1px solid var(--town-border);
+  border-radius: 6px;
+  color: #694639;
+  background: var(--town-overlay);
+  font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .town-clock {
@@ -489,6 +510,10 @@
 .town-role-selected .town-role-face {
   background: var(--town-selected);
   font-size: 18px;
+}
+
+.town-role-staff .town-role-face {
+  background: #725633;
 }
 
 .town-role-face img {

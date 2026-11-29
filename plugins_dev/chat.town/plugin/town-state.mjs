@@ -1,4 +1,6 @@
 import { expandedActivities } from './expanded-locations.mjs';
+import { activityGate, withLifeActivities } from './life-activities.mjs';
+import { pointFor } from './life-geometry.mjs';
 import { locations } from './locations.mjs';
 
 const crossingEdges = Object.fromEntries(
@@ -14,7 +16,7 @@ const pointsByScene = new Map(
   ]),
 );
 
-export const activityCatalog = {
+export const legacyActivityCatalog = {
   having_breakfast: {
     scene: 'home', point: 'home_breakfast', name: { zh: '正在吃早餐', en: 'Having breakfast' },
   },
@@ -51,9 +53,25 @@ export const activityCatalog = {
   ...expandedActivities,
 };
 
+export const activityCatalog = withLifeActivities(legacyActivityCatalog, locations);
+
+export function gateForGoal(scene, point, activity) {
+  return (Object.hasOwn(activityCatalog, activity) ? activityCatalog[activity].gate : undefined)
+    ?? activityGate(scene, point);
+}
+
+export function sceneVisitPoint(scene) {
+  return scene === 'pet_store' ? 'pet_store_entry' : locations[scene].visit;
+}
+
+export function isTownPoint(scene, point, kind) {
+  if (typeof point !== 'string' || !Object.hasOwn(locations, scene)) return false;
+  return kind === 'staff' ? Boolean(pointFor(scene, point)?.position) : pointsByScene.get(scene).has(point);
+}
+
 export function stationaryActivity(scene, point) {
   const activity = Object.entries(activityCatalog).find(
-    ([, stop]) => stop.scene === scene && stop.point === point,
+    ([, stop]) => stop.scene === scene && stop.points.includes(point),
   );
   return activity?.[0] ?? 'idle';
 }
@@ -67,7 +85,7 @@ export function walkingActivity(scene, from, to) {
 export function isTownState(state) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
   const { scene, point, activity, destination } = state;
-  if (typeof activity !== 'string' || !pointsByScene.get(scene)?.has(point)) return false;
+  if (typeof activity !== 'string' || !isTownPoint(scene, point)) return false;
   switch (activity) {
     case 'idle':
       return destination === undefined;
@@ -83,7 +101,7 @@ export function isTownState(state) {
         destination === undefined &&
         Object.hasOwn(activityCatalog, activity) &&
         activityCatalog[activity].scene === scene &&
-        activityCatalog[activity].point === point
+        activityCatalog[activity].points.includes(point)
       );
   }
 }

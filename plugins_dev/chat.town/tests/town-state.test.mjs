@@ -84,6 +84,7 @@ test('only explicit residents advance, and a new roster revision invalidates old
   const library = new Map([['legacy-visitor', '旧版角色'], ['lin', '树林'], ['bai', '小白']]);
   let migrated = false;
   let clockMigrated = false;
+  let loseNextCommitReply = false;
   let dispose;
   let deleted;
   const commands = new Map();
@@ -124,16 +125,21 @@ test('only explicit residents advance, and a new roster revision invalidates old
             },
             async transaction(statements) {
               sqlite.exec('BEGIN');
+              let results;
               try {
-                const results = statements.map(({ sql, params = [], result = 'run' }) =>
+                results = statements.map(({ sql, params = [], result = 'run' }) =>
                   sqlite.prepare(sql)[result](...params),
                 );
                 sqlite.exec('COMMIT');
-                return results;
               } catch (error) {
                 sqlite.exec('ROLLBACK');
                 throw error;
               }
+              if (loseNextCommitReply) {
+                loseNextCommitReply = false;
+                throw new Error('Simulated lost commit reply');
+              }
+              return results;
             },
           };
         },
@@ -205,10 +211,12 @@ test('only explicit residents advance, and a new roster revision invalidates old
     ...actor('lin', 1, 'cancelled-turn'), signal: stopped.signal,
   }), { name: 'AbortError' });
   assert.equal(sqlite.prepare('SELECT count(*) AS total FROM town_receipts').get().total, 0);
+  loseNextCommitReply = true;
   const accepted = await tools.get('do_activity')(go, actor('lin', 1, 'turn-1'));
   assert.equal(accepted.status, 'accepted');
   assert.equal(accepted.current.scene, 'home');
   assert.notEqual(accepted.current.activity, 'watching_water');
+  assert.equal((await run('read-town-view', { characterId: 'lin' })).destination, 'park');
   assert.deepEqual(await tools.get('do_activity')(go, actor('lin', 1, 'turn-1')), accepted);
   assert.deepEqual(await tools.get('go_to')({ location: 'cafe' }, actor('lin', 1, 'turn-1')), { status: 'conflict' });
   assert.deepEqual(await tools.get('go_to')({ location: 'cafe', resident_id: 'bai' }, actor('lin', 1, 'turn-2')), { status: 'invalid_input' });
@@ -225,6 +233,18 @@ test('only explicit residents advance, and a new roster revision invalidates old
   assert.deepEqual({ ...stateRow.get('lin') },
     { scene: 'park', point: 'park_lookout', activity: 'watching_water', paused: 0 });
   assert.deepEqual({ ...stateRow.get('bai') }, { ...home, paused: 1 });
+
+  await run('set-town-paused', { characterId: 'bai', paused: false });
+  assert.equal((await tools.get('do_activity')(go, actor('bai', 1, 'alternate-seat'))).status, 'accepted');
+  for (let i = 0; i < 100 && stateRow.get('bai').activity !== 'watching_water'; i++) await tick(1000);
+  const alternate = await run('read-town-view', { characterId: 'bai' });
+  const legacyPrompt = await run('read-town-state', { characterId: 'bai' });
+  const visibleState = await tools.get('get_resident_state')({}, actor('bai', 1));
+  assert.equal(legacyPrompt.activity, 'watching_water');
+  assert.equal(legacyPrompt.point, 'park_lookout');
+  assert.notEqual(alternate.point, legacyPrompt.point);
+  assert.equal(visibleState.point, alternate.point);
+  assert.equal(visibleState.area.zh, '木平台');
 
   await run('set-town-residents', { revision: 1, characterIds: ['bai'] });
   await tick(60000);

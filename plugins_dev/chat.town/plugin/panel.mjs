@@ -1,7 +1,7 @@
 import { locations } from './locations.mjs';
 import { createTownMap } from './town-map.mjs';
 import { makeTownStatusCard, townArea } from './town-status-card.mjs';
-import { activityCatalog, isTownState } from './town-state.mjs';
+import { activityCatalog, isTownPoint, isTownState } from './town-state.mjs';
 import { makeViewer } from './viewer.mjs';
 
 const refreshInterval = 200;
@@ -20,12 +20,12 @@ function element(tag, className, text) {
   return node;
 }
 
-function validMotion(scene, point, motion) {
+function validMotion(scene, point, motion, kind) {
   if (motion === undefined) return true;
   const { from, to, startsAt, endsAt } = motion ?? {};
   return (
     from === point &&
-    isTownState({ scene, point: to, activity: 'idle' }) &&
+    isTownPoint(scene, to, kind) &&
     Number.isSafeInteger(startsAt) &&
     Number.isSafeInteger(endsAt) &&
     endsAt > startsAt
@@ -53,8 +53,8 @@ function validWindow(town) {
     Array.isArray(town.occupants) &&
     town.occupants.every((occupant) =>
       validIdentity(occupant) &&
-      isTownState({ scene: town.scene, point: occupant.point, activity: 'idle' }) &&
-      validMotion(town.scene, occupant.point, occupant.motion),
+      isTownPoint(town.scene, occupant.point, occupant.kind) &&
+      validMotion(town.scene, occupant.point, occupant.motion, occupant.kind),
     );
 }
 
@@ -64,6 +64,9 @@ const text = {
     map: '地图',
     mapTitle: '小镇地图',
     clock: { real: '现实时间', virtual: '虚拟时间', unavailable: '暂时无法读取小镇时间' },
+    closed: '已打烊',
+    admissionClosed: '停止入场',
+    opensAt: (phase, time) => `${phase} · ${time}开放`,
     closeMap: '返回场景',
     follow: '回到角色',
     returnHome: '回到家',
@@ -111,6 +114,9 @@ const text = {
     map: 'Map',
     mapTitle: 'Town map',
     clock: { real: 'Real time', virtual: 'Virtual time', unavailable: 'Town time unavailable' },
+    closed: 'Closed',
+    admissionClosed: 'Last entry passed',
+    opensAt: (phase, time) => `${phase} · Opens ${time}`,
     closeMap: 'Back to scene',
     follow: 'Follow character',
     returnHome: 'Back to home',
@@ -163,6 +169,7 @@ export function mount(container, context) {
     minute: '2-digit',
     hourCycle: 'h23',
   });
+  const weekdayFormat = new Intl.DateTimeFormat(language, { weekday: 'short' });
   const name = (id, residence) => id === 'home' && residence?.name
     ? words.homeOf(residence.name)
     : locations[id].name[language];
@@ -172,7 +179,11 @@ export function mount(container, context) {
   styles.href = new URL('town.css', context.resourceBase).href;
   const root = element('section', 'town');
   const header = element('header', 'town-header');
+  const locationGroup = element('div', 'town-location-group');
   const locationTitle = element('h2', 'town-location', words.title);
+  const openingLabel = element('span', 'town-opening');
+  openingLabel.hidden = true;
+  locationGroup.append(locationTitle, openingLabel);
   const townTime = element('time', 'town-clock', '--:--');
   townTime.setAttribute('aria-label', words.clock.unavailable);
   const reset = element('button', 'town-reset', words.reset);
@@ -184,7 +195,7 @@ export function mount(container, context) {
   mapToggle.setAttribute('aria-controls', 'companion-town-map');
   const actions = element('div', 'town-header-actions');
   actions.append(mapToggle, reset);
-  header.append(locationTitle, townTime, actions);
+  header.append(locationGroup, townTime, actions);
 
   const map = createTownMap(
     context.resourceBase,
@@ -256,6 +267,25 @@ export function mount(container, context) {
     card.setPhase('loading');
     card.setDetails(null);
     card.setNotice(words.loading);
+  }
+
+  function updateOpening(opening, now) {
+    const phase = opening?.phase === 'closed' ? words.closed
+      : opening?.phase === 'admission_closed' ? words.admissionClosed : undefined;
+    openingLabel.hidden = mapOpen || !phase;
+    if (openingLabel.hidden) return;
+    const next = opening.nextOpensAt;
+    let label = phase;
+    if (now && Number.isSafeInteger(next) && next > now.getTime() && next <= 8.64e15) {
+      const date = new Date(next);
+      const time = clockFormat.format(date);
+      label = words.opensAt(phase, date.toDateString() === now.toDateString()
+        ? time : `${weekdayFormat.format(date)} ${time}`);
+    }
+    if (openingLabel.textContent !== label) {
+      openingLabel.textContent = label;
+      openingLabel.title = label;
+    }
   }
 
   function updateControls(pending = false) {
@@ -357,7 +387,14 @@ export function mount(container, context) {
     latest = resident ?? undefined;
     const scene = town?.scene ?? browse ?? shownScene ?? 'home';
     const occupants = town?.occupants.map((occupant) => {
-      const { avatar } = occupant;
+      const { avatar, kind, jobName, activityName } = occupant;
+      if (kind === 'staff') {
+        return {
+          ...occupant,
+          avatar: null,
+          caption: [jobName?.[language], activityName?.[language]].filter(Boolean).join(' · '),
+        };
+      }
       return avatar == null || (typeof avatar === 'string' && avatar.startsWith('data:image/png;base64,'))
         ? occupant
         : { ...occupant, avatar: null };
@@ -371,6 +408,7 @@ export function mount(container, context) {
     const title = name(scene, town?.residence);
     locationTitle.textContent = mapOpen ? words.mapTitle : title;
     const time = updateClock(town?.clock);
+    updateOpening(town?.opening, time);
     updateStatus(resident, owner, readFailed);
 
     if (!mapOpen) {
@@ -434,6 +472,7 @@ export function mount(container, context) {
   function setMapOpen(value) {
     stopDrawing();
     mapOpen = value;
+    openingLabel.hidden = true;
     map.element.hidden = !value;
     mapToggle.textContent = value ? words.closeMap : words.map;
     mapToggle.setAttribute('aria-expanded', String(value));

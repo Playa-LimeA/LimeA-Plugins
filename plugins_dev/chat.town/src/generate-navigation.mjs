@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { Matrix4, Quaternion, Vector3 } from 'three';
+import { supplementalPoints } from '../plugin/life-geometry.mjs';
 import { destinationOrder, locations } from '../plugin/locations.mjs';
 import { findWalk, getPortal, nextStop } from '../plugin/routes.mjs';
 import { activityCatalog } from '../plugin/town-state.mjs';
@@ -63,18 +64,32 @@ export function markerNavigation(document, scene) {
 
 export async function readNavigation() {
   const scenes = new Map();
+  const models = new Map();
   for (const scene of destinationOrder) {
     const payload = await readFile(new URL(`../plugin/assets/${scene}.glb`, import.meta.url));
     const points = markerNavigation(parseGlb(payload), scene);
-    for (const point of [locations[scene].visit, ...locations[scene].edges.flat()]) {
+    for (const point of [locations[scene].visit, ...locations[scene].baseEdges.flat()]) {
       if (!points.has(point)) throw new Error(`Missing route marker ${scene}/${point}`);
     }
-    scenes.set(scene, points);
+    models.set(scene, points);
+    const supplemental = Object.entries(supplementalPoints(scene));
+    for (const [id, marker] of supplemental) {
+      if (marker.position?.length !== 3 || !marker.position.every(Number.isFinite)) {
+        throw new Error(`Invalid supplemental point ${scene}/${id}`);
+      }
+      if (marker.facing !== undefined && (!Number.isFinite(marker.facing) || marker.facing < 0 || marker.facing >= 360)) {
+        throw new Error(`Invalid supplemental bearing ${scene}/${id}`);
+      }
+    }
+    scenes.set(scene, new Map([...supplemental, ...points]));
   }
 
   for (const [scene, points] of scenes) {
     const { doors, edges, visit, crossings = [] } = locations[scene];
-    for (const point of new Set(edges.flat())) findWalk(edges, visit, point);
+    for (const point of new Set(edges.flat())) {
+      if (!points.has(point)) throw new Error(`Missing navigation point ${scene}/${point}`);
+      findWalk(edges, visit, point);
+    }
     const crossingPoints = new Set();
     for (const chain of crossings) {
       for (const [index, point] of chain.entries()) {
@@ -104,7 +119,7 @@ export async function readNavigation() {
   }
 
   return Object.fromEntries(
-    [...scenes].map(([scene, points]) => [scene, Object.fromEntries([...points].sort())]),
+    [...models].map(([scene, points]) => [scene, Object.fromEntries([...points].sort())]),
   );
 }
 

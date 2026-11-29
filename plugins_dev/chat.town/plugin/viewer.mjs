@@ -11,6 +11,7 @@ import {
   WebGLRenderer,
 } from './vendor/three-town.mjs';
 import { registerEmbeddedWebP } from './embedded-webp.mjs';
+import { supplementalPoints } from './life-geometry.mjs';
 import { makeTownLighting } from './town-lighting.mjs';
 import { makeVisitor } from './visitor.mjs';
 
@@ -81,6 +82,14 @@ function readModel(root, location) {
     }
   });
   if (bounds.isEmpty() || points.size === 0) throw new Error(`Empty location ${location}`);
+  for (const [key, point] of Object.entries(supplementalPoints(location))) {
+    const authored = points.get(key);
+    if (authored) {
+      if (point.facing !== undefined) authored.facing = point.facing;
+    } else {
+      points.set(key, { ...point, position: new Vector3().fromArray(point.position) });
+    }
+  }
   return { root, bounds, points, view: viewDirections[location] ?? diagonal };
 }
 
@@ -179,6 +188,8 @@ export function makeViewer(viewport, { header, footer }, context) {
       selected,
       name: (selected ? selectedCharacter.name : null) || visitor.name,
       avatar: selected ? selectedCharacter.avatar : visitor.avatar,
+      kind: visitor.kind,
+      caption: visitor.caption,
     });
   }
 
@@ -304,7 +315,7 @@ export function makeViewer(viewport, { header, footer }, context) {
     setOccupants(occupants) {
       let changed = false;
       const present = new Set();
-      for (const { characterId, name, avatar, point, motion } of occupants) {
+      for (const { characterId, name, avatar, point, motion, kind, caption } of occupants) {
         let visitor = visitors.get(characterId);
         if (!visitor) {
           visitor = { marker: makeVisitor(viewport, fallbackName), motion: null };
@@ -314,6 +325,8 @@ export function makeViewer(viewport, { header, footer }, context) {
         present.add(characterId);
         visitor.name = name;
         visitor.avatar = avatar;
+        visitor.kind = kind;
+        visitor.caption = caption;
         updateVisitorIdentity(visitor, characterId);
         changed = updateVisitorPosition(visitor, point, motion) || changed;
       }

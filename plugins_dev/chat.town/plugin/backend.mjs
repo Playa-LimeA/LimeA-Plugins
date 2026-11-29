@@ -2,9 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { locations } from './locations.mjs';
 import { makePreferences } from './routine.mjs';
 import { registerTownTools } from './town-tools.mjs';
-import { isTownState } from './town-state.mjs';
+import { activityCatalog, isTownState, legacyActivityCatalog } from './town-state.mjs';
 import { makeTownJourney } from './journey.mjs';
 import { changeTownClock, createTownClock, projectTownClock, realTownClock } from './town-clock.mjs';
+import { townOpeningStatus } from './life-hours.mjs';
+import { seatAvailability } from './life-occupancy.mjs';
+import { onDutyStaff } from './life-staff.mjs';
 
 const migrations = [
   {
@@ -84,12 +87,16 @@ function savedCheckpoint(row, state) {
     : null;
 }
 
-function makeRole(characterId, generation, row, now, townClock, residenceStatus) {
+function makeRole(characterId, generation, row, now, townClock, roster) {
   const state = savedState(row);
   const checkpoint = savedCheckpoint(row, state);
   const preference = json(row?.preference_json) ?? makePreferences(characterId);
   const journey = makeTownJourney(state, now, {
-    preference, checkpoint, restart: true, townClock, residenceStatus,
+    preference, checkpoint, restart: true, townClock, life: true,
+    ...(roster ? {
+      residenceStatus: (reference) => residenceStatusIn(roster, reference),
+      seatAvailable: seatAvailability(roster, characterId),
+    } : {}),
   });
   const snapshot = journey.read(now);
   return { generation, preference, checkpoint: journey.checkpoint(), snapshot, updatedAt: now };
@@ -150,10 +157,17 @@ function projectResidences(role, names) {
 function projectChatState(role) {
   const { residence, destinationResidence } = role.snapshot;
   return {
-    ...projectState(role),
+    ...projectLegacyState(role),
     ...(residence ? { homeOwnerId: residence.characterId } : {}),
     ...(destinationResidence ? { destinationHomeOwnerId: destinationResidence.characterId } : {}),
   };
+}
+
+function projectLegacyState(role) {
+  const state = projectState(role);
+  const legacy = legacyActivityCatalog[state.activity];
+  if (legacy) return { ...state, point: legacy.point };
+  return activityCatalog[state.activity] ? { ...state, activity: 'idle' } : state;
 }
 
 function toolState(role, names) {
@@ -167,11 +181,13 @@ function toolState(role, names) {
         : state.activity === 'idle' && !visiting ? 'staying' : 'doing';
   const next = role.checkpoint.requested ?? (!role.checkpoint.stay && role.checkpoint.goal);
   const nextResidence = next && residenceIdentity(next.residence, names);
+  const activity = activityCatalog[state.activity];
   return {
     ...state,
     ...housing,
     location: host ? { zh: `${host}家`, en: `${host}’s home` } : locations[state.scene].name,
-    ...(visiting ? { activityName: { zh: '正在做客', en: 'Visiting a resident' } } : {}),
+    ...(visiting ? { activityName: { zh: '正在做客', en: 'Visiting a resident' } }
+      : activity ? { activityName: activity.name, ...(activity.area ? { area: activity.area } : {}) } : {}),
     phase,
     ...(next ? { next: {
       scene: next.scene,
@@ -259,7 +275,7 @@ export async function apply(context) {
     roles.clear();
     nameCache = undefined;
     if (!directory) return;
-    const rows = await db.all('SELECT * FROM town_state WHERE resident_generation IS NOT NULL');
+    const rows = await db.all('SELECT * FROM town_state WHERE resident_generation IS NOT NULL ORDER BY character_id');
     const now = Date.now();
     // Restore against a complete saved roster, regardless of database row order.
     const savedRoster = new Map(rows.map((row) => {
@@ -267,19 +283,24 @@ export async function apply(context) {
       const checkpoint = savedCheckpoint(row, state);
       return [row.character_id, {
         generation: row.resident_generation,
-        snapshot: { scene: state?.scene ?? 'home', residence: checkpoint?.residence },
+        checkpoint,
+        snapshot: {
+          scene: state?.scene ?? 'home', point: state?.point ?? locations.home.visit,
+          residence: checkpoint?.residence, motion: checkpoint?.motion, paused: checkpoint?.paused,
+        },
       }];
     }));
     for (const row of rows) {
       const role = makeRole(
         row.character_id, row.resident_generation, row, now, townClock,
-        (reference) => residenceStatusIn(savedRoster, reference),
+        savedRoster,
       );
       roles.set(row.character_id, role);
+      savedRoster.set(row.character_id, role);
     }
     for (const [id, role] of roles) {
       if (!hasEvictedResidence(role, roles)) continue;
-      roles.set(id, candidate(role, now).next);
+      roles.set(id, candidate(id, role, now).next);
     }
   }
 
@@ -299,7 +320,7 @@ export async function apply(context) {
     const reconciled = [];
     for (const [id, role] of remaining) {
       if (!hasEvictedResidence(role, remaining)) continue;
-      const { next } = candidate(role, now, undefined, remaining);
+      const { next } = candidate(id, role, now, undefined, remaining);
       reconciled.push([id, next]);
     }
     const [compare] = await db.transaction([
@@ -332,11 +353,13 @@ export async function apply(context) {
     return roster();
   }
 
-  function candidate(role, now, change, roster = roles) {
+  function candidate(characterId, role, now, change, roster = roles) {
     const journey = makeTownJourney(null, now, {
       preference: role.preference,
       checkpoint: role.checkpoint,
       townClock,
+      life: true,
+      seatAvailable: seatAvailability(roster, characterId),
       residenceStatus: (reference) => residenceStatusIn(roster, reference),
     });
     const decision = change ? change(journey, now) : null;
@@ -376,7 +399,7 @@ export async function apply(context) {
         for (const [characterId, role] of roles) {
           if (due(role) > now) continue;
           try {
-            const { next } = candidate(role, now);
+            const { next } = candidate(characterId, role, now);
             const { sql, params } = roleStatement(characterId, next);
             await db.run(sql, params);
             if (!disposed) roles.set(characterId, next);
@@ -415,10 +438,9 @@ export async function apply(context) {
       const id = tool.characterId;
       const key = [id, role.generation, tool.executionId];
       const request = JSON.stringify(requested);
-      const receipt = await db.get(
-        'SELECT request, response FROM town_receipts WHERE character_id=? AND generation=? AND execution_id=?',
-        key,
-      );
+      const readReceipt = () => db.get('SELECT request, response FROM town_receipts '
+        + 'WHERE character_id=? AND generation=? AND execution_id=?', key);
+      const receipt = await readReceipt();
       if (receipt) return receipt.request === request ? JSON.parse(receipt.response) : { status: 'conflict' };
 
       let goal = requested;
@@ -438,7 +460,7 @@ export async function apply(context) {
       let plan;
       if (!rejection) {
         try {
-          plan = candidate(role, Date.now(), (journey, now) => journey.setAction(goal, now));
+          plan = candidate(id, role, Date.now(), (journey, now) => journey.setAction(goal, now));
         } catch (error) {
           if (!String(error?.message).startsWith('No walking route') &&
               !String(error?.message).includes('is disconnected')) throw error;
@@ -453,14 +475,22 @@ export async function apply(context) {
         target: host ? { ...target, residence: host } : target,
       };
       const writes = plan && plan.status !== 'paused' ? [roleStatement(id, plan.next)] : [];
+      const serialized = JSON.stringify(response);
       tool.signal?.throwIfAborted();
-      await db.transaction([
-        ...writes,
-        {
-          sql: 'INSERT INTO town_receipts (character_id, generation, execution_id, request, response) VALUES (?, ?, ?, ?, ?)',
-          params: [...key, request, JSON.stringify(response)],
-        },
-      ]);
+      try {
+        await db.transaction([
+          ...writes,
+          {
+            sql: 'INSERT INTO town_receipts (character_id, generation, execution_id, request, response) VALUES (?, ?, ?, ?, ?)',
+            params: [...key, request, serialized],
+          },
+        ]);
+      } catch (error) {
+        // The matching receipt and role were written atomically. Verify a lost reply
+        // without running the action a second time.
+        const committed = await readReceipt().catch(() => null);
+        if (committed?.request !== request || committed.response !== serialized) throw error;
+      }
       if (writes.length && !disposed) roles.set(id, plan.next);
       schedule();
       return response;
@@ -493,12 +523,14 @@ export async function apply(context) {
       if (typeof name !== 'string') continue;
       occupants.push({ characterId: occupantId, name, point, ...(motion ? { motion } : {}) });
     }
+    const now = Date.now();
     return {
       resident: role ? projectView(role, names) : null,
       scene,
       ...(residence ? { residence } : {}),
-      occupants,
-      clock: projectTownClock(townClock, Date.now()),
+      occupants: [...occupants, ...onDutyStaff(scene, townClock, now)],
+      opening: townOpeningStatus(scene, townClock.at(now)),
+      clock: projectTownClock(townClock, now),
     };
   }
 
@@ -563,7 +595,7 @@ export async function apply(context) {
     const characterId = checkCharacter(payload);
     return enqueue(() => {
       const role = roles.get(characterId);
-      return role ? projectState(role) : null;
+      return role ? projectLegacyState(role) : null;
     });
   });
   context.commands.register('read-town-chat-state', (payload) => {
@@ -596,7 +628,7 @@ export async function apply(context) {
     return enqueue(async () => {
       const role = roles.get(characterId);
       if (!role || role.generation !== generation) return null;
-      const { next } = candidate(role, Date.now(), (journey, now) => ({
+      const { next } = candidate(characterId, role, Date.now(), (journey, now) => ({
         snapshot: journey.setPaused(payload.paused, now),
       }));
       const { sql, params } = roleStatement(characterId, next);
