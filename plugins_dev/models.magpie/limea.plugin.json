@@ -1,0 +1,18 @@
+{
+  "id": "models.magpie",
+  "name": "Magpie",
+  "version": "0.1.0",
+  "apiVersion": 17,
+  "hostVersion": ">=0.1.0",
+  "entry": "backend.mjs",
+  "permissions": ["model-provider:local-gateway"],
+  "resources": ["assets/icon.png"],
+  "modelProviders": [
+    {
+      "id": "models.magpie.gateway",
+      "name": "Magpie",
+      "icon": "assets/icon.png",
+      "managedProfile": true
+    }
+  ]
+}
