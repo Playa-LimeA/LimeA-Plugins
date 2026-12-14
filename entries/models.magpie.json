@@ -1,0 +1,11 @@
+{
+  "author": "Playa",
+  "category": "efficiency",
+  "description": "自动探测本机 Magpie 网关，在模型设置中零配置同步 Magpie 接入的全部模型与路由组。",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "assetLicense": "plugins_dev/models.magpie/ASSETS.md",
+  "repository": "plugins_dev/models.magpie",
+  "documentation": "plugins_dev/models.magpie/README.md",
+  "tier": "official"
+}
