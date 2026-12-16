@@ -262,7 +262,7 @@ if (!diary) throw new Error('《失眠日记》为空');
 const script = {
   format: 1,
   id: 'org.limea.scripts.kongxian',
-  version: '2.0.0',
+  version: '2.1.0',
   title: '空弦',
   author: 'Playa',
   credits: '剧本由 Playa 编写、Gemini 润色；美术素材由 Seedream 5.5 生成',
@@ -283,6 +283,12 @@ const script = {
       steps: [
         { type: 'read', id: 'act1.read' },
         { type: 'narrate', id: 'act1.open', text: 'opening' },
+        {
+          type: 'round',
+          id: 'act1.intro',
+          title: '自我介绍',
+          topic: '向大家介绍自己：你是谁、和沈薇是什么关系、案发那几天你大致在做什么（只说你愿意公开的）',
+        },
         { type: 'clues', id: 'act1.clues', clues: cluesOf('A') },
         { type: 'discuss', id: 'act1.talk', maxLines: 30, nudges: ['act1.badge', 'act1.rooftop'] },
         { type: 'groups', id: 'act1.groups', groups: 2, maxLines: 10, report: true },
