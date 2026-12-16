@@ -9,3 +9,5 @@
 *.png binary
 *.glb binary
 *.blend binary
+*.limea-script binary
+*.webp binary

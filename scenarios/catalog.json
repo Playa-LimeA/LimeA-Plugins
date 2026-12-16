@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "scripts": [
+    {
+      "id": "org.limea.scripts.kongxian",
+      "title": "空弦",
+      "author": "Playa",
+      "summary": "暴雨夜，音乐学院 306 宿舍死了一个姑娘，她的男友在监控里走进宿舍后再没出来。六个人被请进临时问询室，老刑警陈国华要把 D0 夜里到 D2 凌晨的每一分钟摊在桌上。纯合作还原本，没有凶手阵营，终局每个人都要做一次自己的抉择。",
+      "version": "2.0.0",
+      "format": 1,
+      "players": 6,
+      "genders": {
+        "female": 4,
+        "male": 2,
+        "any": 0
+      },
+      "durationMinutes": [
+        210,
+        270
+      ],
+      "rating": "adult",
+      "archive": "scenarios/kongxian/kongxian.limea-script",
+      "sha256": "05d2d1bc88b51cba7fddac6bf4367a0de98e0646c0f0a14c0476eea8bac815a3",
+      "cover": {
+        "path": "scenarios/kongxian/cover.webp",
+        "sha256": "8bf94eaa9f7ff43d2b57dd23fd5f48b3a311994b976fa42f147e529ea33fd214"
+      }
+    }
+  ]
+}

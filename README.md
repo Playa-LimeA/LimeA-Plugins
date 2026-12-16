@@ -89,6 +89,24 @@ npm run check
 
 每个安装包应包含完整构建产物（根目录清单、入口及声明的资源），不包含 node_modules、私钥或本机配置。压缩包和单文件上限各为 32 MiB，最多 5000 个目录项。最低宿主版本为正式版 0.1.3 或更高时，解压总量上限为 40 MiB。其余安装包的解压总量上限为 32 MiB。包内的第三方许可证应保留。
 
+## 剧本库
+
+LimeA 剧本杀的剧本放在 `scenarios/`，和插件目录分开，由剧本杀首页的“剧本库”读取 `main` 分支的 `scenarios/catalog.json`。剧本包是只含数据和图片的 `.limea-script` 文件，不含代码。
+
+```text
+scenarios/catalog.json                 剧本库清单
+scenarios/<目录>/source/               原稿
+scenarios/<目录>/package/              script.json 与 assets/ 图片
+scenarios/<目录>/<目录>.limea-script   打好的剧本包
+scenarios/<目录>/cover.webp            剧本库卡片封面
+```
+
+修改 `package/` 后运行 `node scripts/pack-scenario.mjs <目录>`，脚本会重新打包、复制封面并更新清单里的摘要。剧本格式见 LimeA 仓库的 `docs/games/mystery-script-format.md`。
+
+| 剧本 | 作者 | 人数 | 分级 | 素材说明 |
+| --- | --- | --- | --- | --- |
+| 空弦 | Playa | 6 | 18+ | 剧本由 Playa 编写、Gemini 润色；美术素材由 Seedream 5.5 生成 |
+
 ## 目录格式
 
 详见 `catalog.json`。宿主只从本仓库下载相对路径资源，安装前核验内容摘要及插件标识、名称、版本、宿主版本范围和能力声明。目录不存在时显示空市场；网络错误会提示刷新。安装不自动执行新插件。
